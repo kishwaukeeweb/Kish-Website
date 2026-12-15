@@ -1,0 +1,77 @@
+# Kishwaukee Brewing Co. website (modern version)
+
+A one-page website for Kishwaukee Brewing Co. (Woodstock, Illinois) plus a separate **beer finder** page.
+Everything that changes lives in **one Google Sheet**: the same sheet as the first website, with a few new tabs.
+The page reads the sheet straight from Google every time someone visits, so there is **no build step and nothing to install**.
+Edits in the sheet show up on the site within about 5 minutes.
+
+| Page | What's on it |
+|---|---|
+| `index.html` | Hero, On tap, photo strip, Visit & hours, Food trucks, Events, beer finder teaser, Our story, Gear, newsletter |
+| `finder.html` | Beer finder: map and list, search, pick a beer, On draft / Bottles, Near me |
+
+The hamburger menu (top right) jumps to each section or opens the beer finder.
+Each beer on the tap list that is sold somewhere else gets a "Find it near you" link that opens the finder already filtered to that beer.
+
+## Try it on your Mac
+
+Double-click `index.html`. That's it: it opens in your browser. Nothing to install.
+Until the Google Sheet is connected it shows the sample content from `js/sample-data.js`.
+(If your browser blocks anything when opened this way, run `python3 -m http.server 8000` in this folder in Terminal and open http://localhost:8000.)
+
+## Connect the Google Sheet
+
+1. In the sheet: **File > Share > Publish to web**. Choose **Entire document** and **Comma-separated values (.csv)**, click **Publish**, and copy the link.
+2. Open `config.js` and paste that link between the quotes on the `published:` line.
+3. For each tab, click the tab in Google Sheets and look at the end of the address bar, e.g. `#gid=123456789`. Paste that number next to the tab's name in `config.js`.
+   (If you already published each tab separately for the first website, you can paste each tab's own CSV link instead of the number.)
+4. Commit and push. Done.
+
+Anyone with the published link can read the sheet, so keep private notes in a tab that isn't listed in `config.js`
+(the `notes` column on Places is never shown on the site).
+
+## The tabs
+
+The tabs the first website already uses stay exactly the same: **Beers, Hours, Info, Places, Gear**. The sample files in `sheet/` can be imported as new tabs
+(File > Import > Upload > "Insert new sheet"). Keep the header rows as they are. Row order is the order on the site.
+
+**Pictures:** wherever a tab asks for a picture, type a file name from the `images/` folder (e.g. `about-2.jpg`) or paste an `https://` link to a photo.
+The current photos and logo came from kishwaukeebrewing.com.
+
+### Existing tabs
+- **Beers** (`beers.csv`): name, style, family (`ale`, `lager`, `sour`, `stout`), abv, ibu, on_tap (`yes`/`no`), description. Beers marked `no` go under "Gone for now".
+- **Hours** (`hours.csv`): one row per weekday, plus dated rows (`2026-12-24` or `12/24/2026`) for holidays and events, which disappear once the date passes. Leave open/close blank for closed.
+- **Info** (`info.csv`): key / value. Change only the value column. `announcement` puts a banner at the top of every page.
+  **New rows to add:** `hero_heading`, `hero_text`, `hero_image`, `visit_note`, `visit_image`, `finder_text`, `newsletter_text` (see the sample file for what each does).
+- **Places** (`places.csv`): the beer finder. `draft` and `bottles` are comma-separated beer names; `active` = `no` hides a place; `verified` shows "Confirmed 3 days ago".
+  `lat` and `lon` place the map pin: see "Map pins" below. A place without them still shows in the list.
+- **Gear** (`gear.csv`): item, detail, price, kind, color, show (`no` hides it), photo_url.
+
+### New tabs
+- **About** (`about.csv`): heading, text, image. Each row is one block of the "Our story" section, alternating sides.
+- **Events** (`events.csv`): date, start, end, title, description, link, image. Past events hide by themselves; the next 6 show.
+- **Food Trucks** (`food-trucks.csv`): date, start, end, truck, food, link. Today's truck shows at the top of the page; past dates hide by themselves.
+- **Photos** (`photos.csv`): image, caption. The scrolling photo strip under the tap list. Leave the tab empty to hide the strip.
+
+Delete the rows that start with `SAMPLE` before going live.
+
+## Map pins
+
+The site doesn't look up addresses itself. In the Google Sheet, go to **Extensions > Apps Script**, paste the contents of
+`sheet-tools/fill-map-pins.gs`, save, and reload the sheet. Then **Kishwaukee > Fill in map pins** fills in lat/lon for any new places.
+(The first website's build fills these in too, so either works.)
+
+## Putting it online
+
+The site is plain files, so any static host works:
+- **GitHub Pages**: Settings > Pages > Source: "Deploy from a branch", pick the branch and `/ (root)`. Free for public repos; private repos need a paid GitHub plan.
+- **Netlify** or **Cloudflare Pages**: connect this repo (no build command, publish directory = root) or drag the folder onto their site.
+
+## Files
+- `config.js`: the Google Sheet links (the only file you need to edit)
+- `js/kish.js`: reads the sheet; menu, open-now status, hours, footer, banner
+- `js/home.js`, `js/finder.js`: the two pages
+- `js/sample-data.js`: sample content, made from `sheet/*.csv` by `python3 tools/make-sample-data.py`
+- `css/style.css`: all styling (colors at the top)
+- `vendor/leaflet/`: the map library, kept in the repo so the site doesn't depend on another server
+- Map tiles: © OpenStreetMap contributors

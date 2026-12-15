@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beer finder · Kishwaukee Brewing Co.</title>
+<meta name="description" content="Find Kishwaukee Brewing Co. beer on tap and in bottles at bars, restaurants and stores near you.">
+<meta name="theme-color" content="#0e1217">
+<meta property="og:title" content="Kishwaukee Brewing Co.">
+<meta property="og:description" content="Award-winning beer brewed and poured in Woodstock, Illinois.">
+<meta property="og:image" content="images/on-tap.jpg">
+<link rel="icon" href="images/favicon.png">
+<link rel="apple-touch-icon" href="images/webclip.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body class="finder">
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <a class="brand" href="index.html" aria-label="Kishwaukee Brewing Co. home"><img src="images/logo-horizontal-light.svg" alt="Kishwaukee Brewing Co." width="180" height="39"></a>
+  <a class="status-pill" href="index.html#visit" data-status></a>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu" aria-label="Open menu"><span></span><span></span><span></span></button>
+</header>
+
+<nav id="menu" class="menu" aria-hidden="true" aria-label="Site">
+  <div class="menu-inner">
+    <ol class="menu-links">
+      <li><a href="index.html#on-tap"><small>01</small>On tap</a></li>
+      <li><a href="index.html#visit"><small>02</small>Visit &amp; hours</a></li>
+      <li><a href="index.html#food-trucks"><small>03</small>Food trucks</a></li>
+      <li><a href="index.html#events"><small>04</small>Events</a></li>
+      <li><a href="index.html#story"><small>05</small>Our story</a></li>
+      <li><a href="index.html#gear"><small>06</small>Gear</a></li>
+      <li class="menu-finder"><a href="finder.html" aria-current="page"><small>→</small>Beer finder</a></li>
+    </ol>
+    <div class="menu-aside">
+      <p class="status-line" data-status></p>
+      <p><span data-info="address">1900 Dillard Court</span><br><span data-info="city">Woodstock, Illinois 60098</span></p>
+      <p><a data-link="phone" href="tel:+18153085232" data-info="phone">815-308-5232</a></p>
+      <p class="socials"><a data-link="instagram" data-hide-empty href="#">Instagram</a> <a data-link="facebook" data-hide-empty href="#">Facebook</a></p>
+    </div>
+  </div>
+</nav>
+
+<div class="announce" data-announcement hidden><p></p></div>
+
+<main id="main" class="finder-page">
+  <div class="wrap">
+    <header class="finder-head">
+      <p class="eyebrow">Beer finder</p>
+      <h1>Find Kishwaukee near you</h1>
+      <p class="lede" data-info="finder_text">Find Kishwaukee on tap or in bottles at bars, restaurants and stores around McHenry County.</p>
+      <div class="finder-tools">
+        <label class="field"><span class="sr">Search places</span><input type="search" data-q placeholder="Search by place, town or ZIP" autocomplete="off"></label>
+        <label class="field select"><span class="sr">Beer</span><select data-beer><option value="">Any Kishwaukee beer</option></select></label>
+        <button class="btn-near" type="button" data-near aria-pressed="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>Near me</button>
+      </div>
+      <div class="chips finder-chips" role="group" aria-label="How it's served">
+        <button class="chip" data-fmt="" aria-pressed="true">All</button>
+        <button class="chip" data-fmt="draft" aria-pressed="false">On draft</button>
+        <button class="chip" data-fmt="bottles" aria-pressed="false">Bottles</button>
+      </div>
+    </header>
+    <div class="finder-layout">
+      <div class="map-wrap"><div id="map" role="region" aria-label="Map of places"></div></div>
+      <div>
+        <p class="result-count" data-count aria-live="polite"></p>
+        <ul class="places" data-places><li class="loading">Loading places…</li></ul>
+        <p class="finder-note">Lists change often. Call ahead if you're making a special trip. Own a bar or store that pours Kishwaukee? <a data-link="email" href="mailto:info@kishwaukeebrewing.com">Let us know</a>.</p>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-grid">
+    <div>
+      <img src="images/logo-horizontal-light.svg" alt="Kishwaukee Brewing Co." width="200" height="43">
+      <p class="addr"><span data-info="address">1900 Dillard Court</span><br><span data-info="city">Woodstock, Illinois 60098</span></p>
+    </div>
+    <div>
+      <h3>Hours</h3>
+      <ul class="hours compact" data-hours></ul>
+    </div>
+    <div>
+      <h3>Contact</h3>
+      <p><a data-link="phone" href="tel:+18153085232" data-info="phone">815-308-5232</a><br><a data-link="email" href="mailto:info@kishwaukeebrewing.com" data-info="email">info@kishwaukeebrewing.com</a></p>
+      <p class="socials"><a data-link="instagram" data-hide-empty href="#">Instagram</a> <a data-link="facebook" data-hide-empty href="#">Facebook</a></p>
+    </div>
+  </div>
+  <p class="wrap fine">© <span data-year>2026</span> Kishwaukee Brewing Co. · Please drink responsibly.</p>
+</footer>
+
+<script src="config.js"></script>
+<script src="js/sample-data.js"></script>
+<script src="vendor/leaflet/leaflet.js"></script>
+<script src="js/kish.js"></script>
+<script src="js/finder.js"></script>
+</body>
+</html>

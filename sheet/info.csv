@@ -1,0 +1,17 @@
+key,value,what it's for
+announcement,,"Optional banner at the top of every page, e.g. ""Bottle release this Saturday!"" Leave blank for none."
+address,1900 Dillard Court,Street address
+city,"Woodstock, Illinois 60098","City, state and ZIP"
+phone,815-308-5232,Taproom phone
+email,info@kishwaukeebrewing.com,Contact email
+facebook,https://www.facebook.com/kishwaukeebrewingco/,Facebook page link
+instagram,https://www.instagram.com/kishwaukeebrewingco/,Instagram link
+newsletter,https://www.kishwaukeebrewing.com/newsletter,Newsletter sign-up link
+food_trucks,"Different trucks rotate through. Follow us on Facebook for the schedule.",Line shown above the food truck list (and instead of it when the Food Trucks tab is empty)
+hero_heading,Honor the beer. Honor the community.,NEW: big headline at the top of the home page
+hero_text,"Award-winning German, English and West Coast beers, brewed and poured in Woodstock, Illinois.",NEW: sentence under the headline
+hero_image,on-tap.jpg,NEW: big photo at the top (a file name from the images folder or an https:// link)
+visit_note,"No reservations, just grab a seat and enjoy yourself! We're casual, family-friendly, and the beer garden is open when the weather is.",NEW: line in the Visit section
+visit_image,about-2.jpg,NEW: photo in the Visit section
+finder_text,"Find Kishwaukee on tap or in bottles at bars, restaurants and stores around McHenry County.",NEW: line on the beer finder page and its home page teaser
+newsletter_text,Sign up for our newsletter to stay up to date on everything happening at Kishwaukee Brewing Co.,NEW: line in the newsletter box
