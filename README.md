@@ -73,5 +73,5 @@ The site is plain files, so any static host works:
 - `js/home.js`, `js/finder.js`: the two pages
 - `js/sample-data.js`: sample content, made from `sheet/*.csv` by `python3 tools/make-sample-data.py`
 - `css/style.css`: all styling (colors at the top)
-- `vendor/leaflet/`: the map library, kept in the repo so the site doesn't depend on another server
-- Map tiles: © OpenStreetMap contributors
+- `vendor/maplibre/`: the map library (MapLibre GL), kept in the repo
+- Map: free OpenFreeMap tiles (no key, OK for businesses, works when `index.html` is opened as a file). © OpenMapTiles, © OpenStreetMap contributors

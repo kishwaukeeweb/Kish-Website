@@ -6,7 +6,9 @@
   var $ = function (s) { return document.querySelector(s); };
   var listEl = $("[data-places]"), countEl = $("[data-count]"), qEl = $("[data-q]"), beerEl = $("[data-beer]"), nearBtn = $("[data-near]");
   var state = { q: "", beer: "", fmt: "", me: null, active: null };
-  var places = [], map = null, markers = {}, meMarker = null;
+  var places = [], map = null, markers = {}, onMap = {}, meMarker = null;
+  // Map tiles from OpenFreeMap (free, no key, fine for businesses, works when the page is opened as a file).
+  var MAP_STYLE = "https://tiles.openfreemap.org/styles/dark";
 
   function daysAgo(iso) {
     if (!iso) return "";
@@ -87,30 +89,41 @@
       places.forEach(function (p) {
         var m = markers[p.id];
         if (!m) return;
-        if (ids[p.id]) { if (!map.hasLayer(m)) m.addTo(map); } else if (map.hasLayer(m)) map.removeLayer(m);
+        if (ids[p.id] && !onMap[p.id]) { m.addTo(map); onMap[p.id] = true; }
+        else if (!ids[p.id] && onMap[p.id]) { m.remove(); onMap[p.id] = false; }
       });
       if (fit) fitTo(shown);
     }
   }
   function fitTo(shown) {
-    var pts = shown.filter(function (p) { return p.lat != null; }).map(function (p) { return [p.lat, p.lon]; });
-    if (state.me) pts.push([state.me.lat, state.me.lon]);
-    if (pts.length === 1) map.setView(pts[0], 13);
-    else if (pts.length) map.fitBounds(pts, { padding: [40, 40], maxZoom: 13 });
+    var pts = shown.filter(function (p) { return p.lat != null; }).map(function (p) { return [p.lon, p.lat]; });
+    if (state.me) pts.push([state.me.lon, state.me.lat]);
+    if (pts.length === 1) map.jumpTo({ center: pts[0], zoom: 13 });
+    else if (pts.length) {
+      var b = new maplibregl.LngLatBounds(pts[0], pts[0]);
+      pts.forEach(function (pt) { b.extend(pt); });
+      map.fitBounds(b, { padding: 50, maxZoom: 13, duration: 0 });
+    }
   }
-  function pinIcon(p, active) {
-    return L.divIcon({ className: "", html: '<div class="pin ' + p.type + (active ? " active" : "") + '"></div>', iconSize: [30, 30], iconAnchor: [15, 30], popupAnchor: [0, -28] });
+  function pinEl(cls) {
+    var wrap = document.createElement("div"), pin = document.createElement("div");
+    wrap.className = "marker"; pin.className = "pin " + cls;
+    wrap.appendChild(pin);
+    return wrap;
   }
   function select(id, fromMap) {
     var prev = state.active;
     state.active = id;
-    if (prev && markers[prev]) markers[prev].setIcon(pinIcon(places.find(function (p) { return p.id === prev; }), false));
+    if (prev && markers[prev]) markers[prev].getElement().firstChild.classList.remove("active");
     var p = places.find(function (x) { return x.id === id; });
     listEl.querySelectorAll(".place").forEach(function (li) { li.classList.toggle("active", li.dataset.id === id); });
     if (!p) return;
     if (markers[id]) {
-      markers[id].setIcon(pinIcon(p, true));
-      if (!fromMap) { map.flyTo([p.lat, p.lon], Math.max(map.getZoom(), 13), { duration: .6 }); markers[id].openPopup(); }
+      markers[id].getElement().firstChild.classList.add("active");
+      if (!fromMap) {
+        map.flyTo({ center: [p.lon, p.lat], zoom: Math.max(map.getZoom(), 13), duration: 600 });
+        if (!markers[id].getPopup().isOpen()) markers[id].togglePopup();
+      }
     }
     if (fromMap) {
       var li = listEl.querySelector('[data-id="' + id + '"]');
@@ -119,18 +132,30 @@
   }
 
   function initMap() {
-    if (!window.L || !document.getElementById("map")) return;
-    map = L.map("map", { scrollWheelZoom: false, zoomControl: true }).setView([42.3, -88.42], 10);
-    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-    }).addTo(map);
-    map.on("click", function () { map.scrollWheelZoom.enable(); });
+    var box = document.getElementById("map");
+    if (!box || !window.maplibregl) return;
+    try {
+      map = new maplibregl.Map({
+        container: box, style: MAP_STYLE, center: [-88.42, 42.3], zoom: 10,
+        cooperativeGestures: true, attributionControl: { compact: true }
+      });
+    } catch (e) {
+      console.warn(e);
+      box.innerHTML = '<p class="map-off">The map can\'t show in this browser, but every place is listed here.</p>';
+      map = null;
+      return;
+    }
+    map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-left");
     places.forEach(function (p) {
       if (p.lat == null) return;
-      markers[p.id] = L.marker([p.lat, p.lon], { icon: pinIcon(p, false), title: p.name, riseOnHover: true })
-        .bindPopup("<b>" + esc(p.name) + "</b>" + esc(p.addr))
-        .on("click", function () { select(p.id, true); })
+      var el = pinEl(p.type);
+      el.title = p.name;
+      el.addEventListener("click", function () { select(p.id, true); });
+      markers[p.id] = new maplibregl.Marker({ element: el, anchor: "bottom" })
+        .setLngLat([p.lon, p.lat])
+        .setPopup(new maplibregl.Popup({ offset: 30, closeButton: false }).setHTML("<b>" + esc(p.name) + "</b>" + esc(p.addr)))
         .addTo(map);
+      onMap[p.id] = true;
     });
   }
 
@@ -184,7 +209,7 @@
   nearBtn.addEventListener("click", function () {
     if (state.me) {
       state.me = null; nearBtn.setAttribute("aria-pressed", "false");
-      if (meMarker) { map.removeLayer(meMarker); meMarker = null; }
+      if (meMarker) { meMarker.remove(); meMarker = null; }
       render(true); return;
     }
     if (!navigator.geolocation) { countEl.textContent = "Your browser can't share your location."; return; }
@@ -193,7 +218,7 @@
       nearBtn.disabled = false;
       state.me = { lat: pos.coords.latitude, lon: pos.coords.longitude };
       nearBtn.setAttribute("aria-pressed", "true");
-      if (map) meMarker = L.marker([state.me.lat, state.me.lon], { icon: L.divIcon({ className: "", html: '<div class="pin you"></div>', iconSize: [18, 18], iconAnchor: [9, 9] }), title: "You" }).addTo(map);
+      if (map) meMarker = new maplibregl.Marker({ element: pinEl("you"), anchor: "center" }).setLngLat([state.me.lon, state.me.lat]).addTo(map);
       render(true);
     }, function () {
       nearBtn.disabled = false;
