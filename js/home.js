@@ -106,10 +106,10 @@
 
   // ----- Beers + Places (tap list links to the beer finder) -----
   Promise.all([K.load("beers"), K.load("places")]).then(function (r) {
-    var beers = r[0].filter(function (b) { return b.name; }).map(function (b) {
+    var beers = r[0].filter(function (b) { return b.name && !K.no(b.show); }).map(function (b) {
       var fam = String(b.family || "").toLowerCase().trim(), abv = parseFloat(String(b.abv || "").replace("%", "")), ibu = parseFloat(b.ibu);
       return { name: b.name, style: b.style || "", fam: FAM[fam] ? fam : "ale", abv: isFinite(abv) ? abv : null, ibu: isFinite(ibu) ? ibu : null, on: K.yes(b.on_tap), desc: b.description || "",
-        serve: serveKinds(b.type || b.serve || b.served), price: String(b.price || "").trim() };
+        serve: serveKinds(b.type || b.serve || b.served), qty: String(b.quantity || b.qty || b.size || "").trim() };
     });
     var places = r[1].filter(function (p) { return p.name && !K.no(p.active); });
     var elsewhere = {};
@@ -172,7 +172,7 @@
       wrap.hidden = false;
       $('[data-group-count="' + g + '"]').textContent = items.length;
       $('[data-group="' + g + '"]').innerHTML = items.map(function (b) {
-        return "<li><b>" + esc(b.name) + (b.price ? ' <em class="price">' + esc(/^[0-9.]+$/.test(b.price) ? "$" + b.price : b.price) + "</em>" : "") + "</b><span>" +
+        return "<li><b>" + esc(b.name) + (b.qty ? ' <em class="qty">' + esc(b.qty) + "</em>" : "") + "</b><span>" +
           esc(b.style) + (b.abv != null ? " · " + esc(b.abv.toFixed(1)) + "%" : "") + "</span>" +
           (b.desc ? '<span class="group-desc">' + esc(b.desc) + "</span>" : "") + "</li>";
       }).join("");
