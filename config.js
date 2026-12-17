@@ -10,16 +10,16 @@
   Edits in the sheet show up on the site within about 5 minutes.
 */
 window.KISH_SHEET = {
-  published: "",
+  published: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQp5tdcG7aifu9bbAtEgX299eUb_w66XHCqxAaSPPu1RptSU2aHLsFL7GwtO3ZTmA/pub?output=csv",
   tabs: {
-    beers: "",        // Beers tab
-    hours: "",        // Hours tab
-    info: "",         // Info tab
-    places: "",       // Places tab (beer finder)
-    gear: "",         // Gear tab
-    about: "",        // About tab
-    events: "",       // Events tab
-    foodtrucks: "",   // Food Trucks tab
-    photos: ""        // Photos tab
+    beers: "1185586962",        // Beers tab
+    hours: "1127420529",        // Hours tab
+    info: "1239836852",         // Info tab
+    places: "1634327976",       // Places tab (beer finder)
+    gear: "1369106625",         // Gear tab
+    about: "1575617347",        // About tab
+    events: "1497300343",       // Events tab
+    foodtrucks: "1816258124",   // Food Trucks tab
+    photos: "1134432309"        // Photos tab
   }
 };
