@@ -41,7 +41,7 @@ The current photos and logo came from kishwaukeebrewing.com.
 ### Existing tabs
 - **Beers** (`beers.csv`): name, style, family (`ale`, `lager`, `sour`, `stout`), abv, ibu, on_tap (`yes`/`no`), description. Beers marked `no` go under "Gone for now".
 - **Hours** (`hours.csv`): one row per weekday, plus dated rows (`2026-12-24` or `12/24/2026`) for holidays and events, which disappear once the date passes. Leave open/close blank for closed.
-- **Info** (`info.csv`): key / value. Change only the value column. `announcement` puts a banner at the top of every page.
+- **Info** (`info.csv`): key / value. Change only the value column. `announcement` puts a banner at the top of every page. `instagram`, `facebook` and `untappd` are the social links (blank hides one).
   **New rows to add:** `hero_heading`, `hero_text`, `hero_image`, `visit_note`, `visit_image`, `finder_text`, `newsletter_text` (see the sample file for what each does).
 - **Places** (`places.csv`): the beer finder. `draft` and `bottles` are comma-separated beer names; `active` = `no` hides a place; `verified` shows "Confirmed 3 days ago".
   `lat` and `lon` place the map pin: see "Map pins" below. A place without them still shows in the list.

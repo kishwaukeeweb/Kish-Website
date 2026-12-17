@@ -218,7 +218,7 @@
     return {
       phone: info.phone ? "tel:+1" + info.phone.replace(/\D/g, "").replace(/^1(?=\d{10}$)/, "") : "",
       email: info.email ? "mailto:" + info.email : "",
-      facebook: safeUrl(info.facebook), instagram: safeUrl(info.instagram), newsletter: safeUrl(info.newsletter),
+      facebook: safeUrl(info.facebook), instagram: safeUrl(info.instagram), untappd: safeUrl(info.untappd), newsletter: safeUrl(info.newsletter),
       directions: addr ? "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent("Kishwaukee Brewing Co, " + addr) : ""
     };
   }

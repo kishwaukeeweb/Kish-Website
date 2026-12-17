@@ -5,7 +5,8 @@ city,"Woodstock, Illinois 60098","City, state and ZIP"
 phone,815-308-5232,Taproom phone
 email,info@kishwaukeebrewing.com,Contact email
 facebook,https://www.facebook.com/kishwaukeebrewingco/,Facebook page link
-instagram,https://www.instagram.com/kishwaukeebrewingco/,Instagram link
+instagram,https://www.instagram.com/kishwaukeebrewingcompany/,Instagram link
+untappd,https://untappd.com/v/kishwaukee-brewing-company/10290059,Untappd page link (leave blank to hide)
 newsletter,https://www.kishwaukeebrewing.com/newsletter,Newsletter sign-up link
 food_trucks,"Different trucks rotate through. Follow us on Facebook for the schedule.",Line shown above the food truck list (and instead of it when the Food Trucks tab is empty)
 hero_heading,Honor the beer. Honor the community.,NEW: big headline at the top of the home page
