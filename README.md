@@ -50,7 +50,7 @@ The current photos and logo came from kishwaukeebrewing.com.
 ### New tabs
 - **About** (`about.csv`): heading, text, image. Each row is one block of the "Our story" section, alternating sides.
 - **Events** (`events.csv`): date, start, end, title, description, link, image, repeat, until, show, show_from, canceled. The next 6 show; past ones hide by themselves.
-- **Food Trucks** (`food-trucks.csv`): date, start, end, truck, food, link, repeat, until, show, canceled. Today's truck shows at the top of the page.
+- **Food Trucks** (`food-trucks.csv`): date, start, end, truck, food, link, repeat, until, show, show_from, canceled. Today's truck shows at the top of the page.
 
 **Repeating, hidden and canceled (Events and Food Trucks)**
 | column | what to put |
