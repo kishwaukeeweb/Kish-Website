@@ -14,7 +14,10 @@
   var state = { q: "", beer: "", fmt: "", ptype: "", me: null, active: null };
   var places = [], map = null, markers = {}, onMap = {}, meMarker = null;
   // Map tiles from OpenFreeMap (free, no key, fine for businesses, works when the page is opened as a file).
-  var MAP_STYLE = "https://tiles.openfreemap.org/styles/dark";
+  // Map looks: light is the default; the button on the map switches and the choice is remembered.
+  var MAP_STYLES = { light: "https://tiles.openfreemap.org/styles/liberty", dark: "https://tiles.openfreemap.org/styles/dark" };
+  var mapLook = "light";
+  try { if (localStorage.getItem("kish-map-look") === "dark") mapLook = "dark"; } catch (e) {}
 
   function daysAgo(iso) {
     if (!iso) return "";
@@ -147,7 +150,7 @@
     if (!box || !window.maplibregl) return;
     try {
       map = new maplibregl.Map({
-        container: box, style: MAP_STYLE, center: [-88.42, 42.3], zoom: 10,
+        container: box, style: MAP_STYLES[mapLook], center: [-88.42, 42.3], zoom: 10,
         cooperativeGestures: true, attributionControl: { compact: true }
       });
     } catch (e) {
@@ -157,6 +160,30 @@
       return;
     }
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-left");
+    map.addControl({
+      onAdd: function () {
+        var wrap = document.createElement("div");
+        wrap.className = "maplibregl-ctrl maplibregl-ctrl-group map-look";
+        var btn = document.createElement("button");
+        btn.type = "button";
+        var label = function () {
+          btn.textContent = mapLook === "dark" ? "Light map" : "Dark map";
+          btn.setAttribute("aria-label", "Switch to " + btn.textContent.toLowerCase());
+        };
+        label();
+        btn.addEventListener("click", function () {
+          mapLook = mapLook === "dark" ? "light" : "dark";
+          try { localStorage.setItem("kish-map-look", mapLook); } catch (e) {}
+          map.setStyle(MAP_STYLES[mapLook]);
+          box.dataset.look = mapLook;
+          label();
+        });
+        wrap.appendChild(btn);
+        return wrap;
+      },
+      onRemove: function () {}
+    }, "top-right");
+    box.dataset.look = mapLook;
     places.forEach(function (p) {
       if (p.lat == null) return;
       var el = pinEl(p.type);
