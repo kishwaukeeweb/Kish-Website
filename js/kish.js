@@ -66,13 +66,33 @@
     return "";
   }
   var cache = {};
+  // Where each tab's content came from: "sheet" (live), "saved" (last copy this browser saw) or "sample".
+  var SOURCES = {};
+  function noteSource(tab, src) {
+    SOURCES[tab] = src;
+    clearTimeout(noteSource.t);
+    noteSource.t = setTimeout(showSource, 50);
+  }
+  // A small badge in the corner whenever the page is NOT showing the live sheet (or always, with ?source in the address).
+  function showSource() {
+    var tabs = Object.keys(SOURCES), off = tabs.filter(function (t) { return SOURCES[t] !== "sheet"; });
+    var always = /[?&]source\b/.test(location.search);
+    var el = document.getElementById("kish-source");
+    if (!off.length && !always) { if (el) el.remove(); return; }
+    if (!el) { el = document.createElement("div"); el.id = "kish-source"; document.body.appendChild(el); }
+    var sample = off.filter(function (t) { return SOURCES[t] === "sample"; }), saved = off.filter(function (t) { return SOURCES[t] === "saved"; });
+    el.className = off.length ? "warn" : "ok";
+    el.textContent = !off.length ? "Live from the Google Sheet (" + tabs.length + " tabs)"
+      : (sample.length ? "Sample data, not the Google Sheet: " + sample.join(", ") + ". " : "") +
+        (saved.length ? "Couldn't reach the Google Sheet, showing the last saved copy: " + saved.join(", ") + "." : "");
+  }
   // Resolves to an array of row objects. Falls back to the last copy this browser saw, then to the sample data.
   function load(tab) {
     if (cache[tab]) return cache[tab];
     var url = tabUrl(tab), key = "kish:" + tab;
     var sample = function () { return parseCsv(SAMPLE[tab] || ""); };
     var p;
-    if (!url) p = Promise.resolve(sample());
+    if (!url) p = Promise.resolve(sample()).then(function (r) { noteSource(tab, "sample"); return r; });
     else {
       p = fetch(url, { cache: "no-cache" }).then(function (r) {
         if (!r.ok) throw new Error("HTTP " + r.status);
@@ -80,11 +100,13 @@
       }).then(function (t) {
         if (/^\s*<(!doctype|html)/i.test(t)) throw new Error("got a web page, not CSV");
         try { localStorage.setItem(key, t); } catch (e) { /* private mode */ }
+        noteSource(tab, "sheet");
         return parseCsv(t);
       }).catch(function (e) {
         console.warn("Kishwaukee site: couldn't read the " + tab + " tab (" + e.message + "); using a saved copy.");
         var saved = null;
         try { saved = localStorage.getItem(key); } catch (e2) { /* ignore */ }
+        noteSource(tab, saved ? "saved" : "sample");
         return saved ? parseCsv(saved) : sample();
       });
     }
@@ -299,7 +321,7 @@
     esc: esc, yes: yes, no: no, img: img, safeUrl: safeUrl, parseCsv: parseCsv, load: load, list: list,
     parseTime: parseTime, parseDate: parseDate, fmt: fmt, fmtShort: fmtShort, timeSpan: timeSpan, now: now, addDays: addDays,
     dateParts: dateParts, relDay: relDay, status: status, links: links, reveal: reveal,
-    info: function () { return INFO; },
+    info: function () { return INFO; }, sources: function () { return SOURCES; },
     ready: null
   };
 

@@ -16,6 +16,7 @@ Each beer on the tap list that is sold somewhere else gets a "Find it near you" 
 ## Try it on your Mac
 
 Double-click `index.html`. That's it: it opens in your browser. Nothing to install.
+A yellow badge in the bottom-left corner means the page is NOT showing the live Google Sheet (sample data, or the last saved copy if the sheet couldn't be reached). Add `?source` to the address (e.g. `index.html?source`) to see a green "Live from the Google Sheet" badge when it is.
 Until the Google Sheet is connected it shows the sample content from `js/sample-data.js`.
 (If your browser blocks anything when opened this way, run `python3 -m http.server 8000` in this folder in Terminal and open http://localhost:8000.)
 

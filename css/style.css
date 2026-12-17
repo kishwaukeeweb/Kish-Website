@@ -352,3 +352,6 @@ p { margin: 0 0 1em; }
 .truck.is-canceled.is-today { border-color: rgba(224, 101, 90, .6); background: var(--card); }
 .event-when .next { color: var(--mute); }
 .event-note { font-size: .85rem !important; color: var(--amber) !important; margin: 0 0 8px; }
+#kish-source { position: fixed; left: 12px; bottom: 12px; z-index: 60; max-width: min(520px, calc(100vw - 24px)); font: 600 .8rem/1.35 var(--body); padding: 9px 13px; border-radius: 12px; box-shadow: 0 8px 24px rgba(0, 0, 0, .45); }
+#kish-source.warn { background: #ffcf70; color: #2a1d00; }
+#kish-source.ok { background: #4cd486; color: #062814; }
