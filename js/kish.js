@@ -200,7 +200,7 @@
       if (o != null && c != null && !isNaN(o) && !isNaN(c)) span = [o, c <= o ? c + 24 : c];
       else if (o != null || c != null) return; // half-filled or unreadable: skip the row
       var iso = parseDate(day);
-      if (iso) { if (iso >= today) special.push({ date: iso, hours: span, note: r.note || "" }); return; }
+      if (iso) { if (iso >= today && !no(r.show)) special.push({ date: iso, hours: span, note: r.note || "" }); return; }
       var idx = DAYS.findIndex(function (d) { return d.toLowerCase().indexOf(day.toLowerCase().slice(0, 3)) === 0; });
       if (idx >= 0) week[idx] = span;
     });

@@ -1,11 +1,11 @@
-day,open,close,note
-Monday,2 pm,8 pm,
-Tuesday,2 pm,8 pm,
-Wednesday,2 pm,10 pm,
-Thursday,2 pm,10 pm,
-Friday,2 pm,10 pm,
-Saturday,12 pm,10 pm,
-Sunday,12 pm,8 pm,
-2026-12-24,12 pm,4 pm,Christmas Eve
-2026-12-25,,,Closed for Christmas
-2026-12-31,12 pm,1 am,New Year's Eve party
+day,open,close,note,show
+Monday,2 pm,8 pm,,
+Tuesday,2 pm,8 pm,,
+Wednesday,2 pm,10 pm,,
+Thursday,2 pm,10 pm,,
+Friday,2 pm,10 pm,,
+Saturday,12 pm,10 pm,,
+Sunday,12 pm,8 pm,,
+2026-12-24,12 pm,4 pm,Christmas Eve,yes
+2026-12-25,,,Closed for Christmas,yes
+2026-12-31,12 pm,1 am,New Year's Eve party,yes
