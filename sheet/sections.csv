@@ -1,11 +1,11 @@
-section,show,heading,what it is
-today,yes,,"The bar under the big photo: open now, beers pouring, today's food truck"
-on-tap,yes,,Tap list
-gallery,yes,,Photo strip (pictures come from the Photos tab)
-visit,yes,,"Visit the taproom: hours, address, directions"
-food-trucks,yes,,Food truck schedule
-events,yes,,Events
-finder,yes,,Beer finder teaser on the home page (the beer finder page itself always works)
-story,yes,,Our story (from the About tab)
-gear,yes,,Gear
-newsletter,yes,,Newsletter sign-up
+section,show,order,heading,what it is
+today,yes,,,"The bar under the big photo: open now, beers pouring, today's food truck (always stays under the photo, so it has no order number)"
+on-tap,yes,1,,Tap list
+gallery,yes,2,,Photo strip (pictures come from the Photos tab)
+visit,yes,3,,"Visit the taproom: hours, address, directions"
+food-trucks,yes,4,,Food truck schedule
+events,yes,5,,Events
+finder,yes,6,,Beer finder teaser on the home page (the beer finder page itself always works)
+story,yes,7,,Our story (from the About tab)
+gear,yes,8,,Gear
+newsletter,yes,9,,Newsletter sign-up

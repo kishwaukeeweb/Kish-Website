@@ -341,12 +341,15 @@
   // Sections tab: turn parts of the home page on and off, and rename their headings.
   // section | show (yes/no) | heading (optional new title)
   function applySections(rows) {
+    var order = {};
     rows.forEach(function (r) {
       var key = String(r.section || "").toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
       key = { "on-tap-now": "on-tap", tap: "on-tap", taps: "on-tap", photos: "gallery", "visit-hours": "visit", hours: "visit", trucks: "food-trucks",
         "our-story": "story", about: "story", "beer-finder": "finder", "today-bar": "today" }[key] || key;
       if (!key) return;
       var off = no(r.show), heading = String(r.heading || "").trim();
+      var num = parseFloat(String(r.order || "").replace(/[^0-9.]/g, ""));
+      if (isFinite(num)) order[key] = num;
       document.querySelectorAll('[data-section="' + key + '"]').forEach(function (el) {
         if (off) { el.dataset.off = ""; el.hidden = true; }
         var h = heading && el.querySelector("h2");
@@ -358,6 +361,26 @@
         if (a) a.lastChild.textContent = heading;
       });
     });
+    if (Object.keys(order).length) {
+      // Put home-page sections (and their menu links) in the sheet's "order".
+      // Sections with no number keep their usual place among the others.
+      var sortIn = function (parent, items, keyOf) {
+        if (!parent || !items.length) return;
+        var anchor = items[items.length - 1].nextSibling;
+        items.map(function (el, i) {
+          var k = keyOf(el);
+          return { el: el, o: k in order ? order[k] : i + 1, i: i };
+        }).sort(function (a, b) { return a.o - b.o || a.i - b.i; })
+          .forEach(function (x) { parent.insertBefore(x.el, anchor); });
+      };
+      var main = document.getElementById("main");
+      if (main) sortIn(main, Array.prototype.filter.call(main.children, function (el) {
+        return el.matches("section[data-section]");
+      }), function (el) { return el.dataset.section; });
+      var ul = document.querySelector(".menu-links");
+      if (ul) sortIn(ul, Array.prototype.slice.call(ul.querySelectorAll(":scope > li[data-menu]")),
+        function (li) { return li.dataset.menu; });
+    }
     var n = 0; // renumber the menu so hidden sections leave no gaps
     document.querySelectorAll(".menu-links li[data-menu]").forEach(function (li) {
       if (!li.hidden) { var sm = li.querySelector("small"); if (sm) sm.textContent = String(++n).padStart(2, "0"); }

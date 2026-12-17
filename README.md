@@ -64,7 +64,7 @@ The current photos and logo came from kishwaukeebrewing.com.
 | canceled | `yes` cancels it, or list the canceled dates (`12/23/2026`) for one week of a repeat. Canceled trucks stay listed and marked "Canceled"; a canceled week of a repeating event shows "No trivia on Dec 23". |
 
 A repeating event shows once, as "Every Wednesday · Next: Today". Columns are matched by their header name, so new columns can go anywhere in the tab.
-- **Sections** (`sections.csv`, optional): turns parts of the home page on and off. One row per section: `section` (today, on-tap, gallery, visit, food-trucks, events, finder, story, gear, newsletter), `show` (`no` hides it and its menu link), `heading` (optional new title, e.g. "What's Pouring"). Sections not listed stay on.
+- **Sections** (`sections.csv`, optional): turns parts of the home page on and off. One row per section: `section` (today, on-tap, gallery, visit, food-trucks, events, finder, story, gear, newsletter), `show` (`no` hides it and its menu link), `order` (1, 2, 3… puts the home page sections and the menu in that order; `today` always stays under the big photo, so it needs no number), `heading` (optional new title, e.g. "What's Pouring"). Sections not listed stay on.
 - **Photos** (`photos.csv`): image, caption. The scrolling photo strip under the tap list. Leave the tab empty to hide the strip.
 
 Delete the rows that start with `SAMPLE` before going live.
