@@ -172,7 +172,7 @@
       wrap.hidden = false;
       $('[data-group-count="' + g + '"]').textContent = items.length;
       $('[data-group="' + g + '"]').innerHTML = items.map(function (b) {
-        return "<li><b>" + esc(b.name) + (b.qty ? ' <em class="qty">' + esc(b.qty) + "</em>" : "") + "</b><span>" +
+        return "<li><b>" + esc(b.name) + "</b>" + (b.qty ? '<span class="qty">' + esc(b.qty) + "</span>" : "") + "<span>" +
           esc(b.style) + (b.abv != null ? " · " + esc(b.abv.toFixed(1)) + "%" : "") + "</span>" +
           (b.desc ? '<span class="group-desc">' + esc(b.desc) + "</span>" : "") + "</li>";
       }).join("");
