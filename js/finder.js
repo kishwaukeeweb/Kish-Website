@@ -2,10 +2,16 @@
 (function () {
   "use strict";
   var K = window.Kish, esc = K.esc;
-  var TYPES = { taproom: "Taproom", bar: "Bar", restaurant: "Restaurant", store: "Store" };
+  // Any type typed in the Places tab works; these just set the order of the filter buttons.
+  var TYPE_ORDER = ["taproom", "bar", "restaurant", "store"];
+  function typeKey(v) { return String(v || "").toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "other"; }
+  function typeLabel(v) {
+    v = String(v || "").trim().replace(/\s+/g, " ");
+    return v ? v.replace(/\b[a-z]/g, function (c) { return c.toUpperCase(); }) : "Other";
+  }
   var $ = function (s) { return document.querySelector(s); };
   var listEl = $("[data-places]"), countEl = $("[data-count]"), qEl = $("[data-q]"), beerEl = $("[data-beer]"), nearBtn = $("[data-near]");
-  var state = { q: "", beer: "", fmt: "", me: null, active: null };
+  var state = { q: "", beer: "", fmt: "", ptype: "", me: null, active: null };
   var places = [], map = null, markers = {}, onMap = {}, meMarker = null;
   // Map tiles from OpenFreeMap (free, no key, fine for businesses, works when the page is opened as a file).
   var MAP_STYLE = "https://tiles.openfreemap.org/styles/dark";
@@ -28,10 +34,10 @@
 
   function build(rows) {
     return rows.filter(function (r) { return r.name && !K.no(r.active); }).map(function (r, i) {
-      var type = String(r.type || "").toLowerCase().trim(), lat = parseFloat(r.lat), lon = parseFloat(r.lon);
+      var lat = parseFloat(r.lat), lon = parseFloat(r.lon);
       var addr = [r.address, [r.city, [r.state, r.zip].filter(Boolean).join(" ")].filter(Boolean).join(", ")].filter(Boolean).join(", ");
       return {
-        id: "p" + i, name: r.name, type: TYPES[type] ? type : "bar", addr: addr,
+        id: "p" + i, name: r.name, type: typeKey(r.type), typeLabel: typeLabel(r.type), addr: addr,
         city: r.city || "", zip: r.zip || "",
         draft: K.list(r.draft), bottles: K.list(r.bottles),
         phone: r.phone || "", website: K.safeUrl(r.website),
@@ -42,6 +48,7 @@
   }
 
   function matches(p) {
+    if (state.ptype && p.type !== state.ptype) return false;
     var b = state.beer.toLowerCase(), has = function (arr) { return !b || arr.some(function (n) { return n.toLowerCase() === b; }); };
     if (state.fmt === "draft" && !(p.draft.length && has(p.draft))) return false;
     if (state.fmt === "bottles" && !(p.bottles.length && has(p.bottles))) return false;
@@ -61,7 +68,7 @@
     var phoneHref = p.phone ? "tel:+1" + p.phone.replace(/\D/g, "").replace(/^1(?=\d{10}$)/, "") : "";
     var dir = "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(p.name + ", " + p.addr);
     return '<li class="place' + (state.active === p.id ? " active" : "") + '" data-id="' + p.id + '" tabindex="0">' +
-      '<div class="place-top"><h3>' + esc(p.name) + '</h3><span class="type ' + p.type + '">' + esc(TYPES[p.type]) + "</span></div>" +
+      '<div class="place-top"><h3>' + esc(p.name) + '</h3><span class="type ' + p.type + '">' + esc(p.typeLabel) + "</span></div>" +
       '<p class="addr">' + esc(p.addr) + (p._d != null ? ' · <span class="dist">' + (p._d < 10 ? p._d.toFixed(1) : Math.round(p._d)) + " mi</span>" : "") + "</p>" +
       (p.draft.length ? '<div class="beer-row"><span class="fmt">On draft</span>' + beerChips(p.draft) + "</div>" : "") +
       (p.bottles.length ? '<div class="beer-row"><span class="fmt">Bottles</span>' + beerChips(p.bottles) + "</div>" : "") +
@@ -167,6 +174,7 @@
     var u = new URL(location.href);
     if (state.beer) u.searchParams.set("beer", state.beer); else u.searchParams.delete("beer");
     if (state.fmt) u.searchParams.set("serve", state.fmt); else u.searchParams.delete("serve");
+    if (state.ptype) u.searchParams.set("type", state.ptype); else u.searchParams.delete("type");
     history.replaceState(null, "", u);
   }
 
@@ -180,6 +188,31 @@
     var params = new URLSearchParams(location.search), want = (params.get("beer") || "").toLowerCase();
     if (want && beers[want]) { state.beer = beers[want]; beerEl.value = state.beer; }
     var serve = params.get("serve");
+    // Type filter buttons, built from the types used in the sheet
+    var types = {};
+    places.forEach(function (p) { if (!types[p.type]) types[p.type] = { label: p.typeLabel, n: 0 }; types[p.type].n++; });
+    var keys = Object.keys(types).sort(function (a, b) {
+      var ia = TYPE_ORDER.indexOf(a), ib = TYPE_ORDER.indexOf(b);
+      return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || types[a].label.localeCompare(types[b].label);
+    });
+    var tbox = $("[data-types]");
+    var wantType = typeKey(params.get("type") || "");
+    if (keys.length > 1) {
+      tbox.innerHTML = '<button class="chip" data-ptype="" aria-pressed="true">All places</button>' + keys.map(function (k) {
+        var t = types[k], label = t.label;
+        return '<button class="chip" data-ptype="' + esc(k) + '" aria-pressed="false">' + esc(label) + " <span>" + t.n + "</span></button>";
+      }).join("");
+      if (params.get("type") && types[wantType]) state.ptype = wantType;
+      tbox.querySelectorAll("[data-ptype]").forEach(function (c) { c.setAttribute("aria-pressed", String(c.dataset.ptype === state.ptype)); });
+      tbox.addEventListener("click", function (e) {
+        var b = e.target.closest("[data-ptype]");
+        if (!b) return;
+        state.ptype = b.dataset.ptype;
+        tbox.querySelectorAll("[data-ptype]").forEach(function (c) { c.setAttribute("aria-pressed", String(c === b)); });
+        syncUrl();
+        render(true);
+      });
+    }
     if (serve === "draft" || serve === "bottles") {
       state.fmt = serve;
       document.querySelectorAll("[data-fmt]").forEach(function (c) { c.setAttribute("aria-pressed", String(c.dataset.fmt === serve)); });

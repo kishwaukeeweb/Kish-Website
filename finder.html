@@ -59,10 +59,13 @@
         <label class="field select"><span class="sr">Beer</span><select data-beer><option value="">Any Kishwaukee beer</option></select></label>
         <button class="btn-near" type="button" data-near aria-pressed="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>Near me</button>
       </div>
-      <div class="chips finder-chips" role="group" aria-label="How it's served">
-        <button class="chip" data-fmt="" aria-pressed="true">All</button>
-        <button class="chip" data-fmt="draft" aria-pressed="false">On draft</button>
-        <button class="chip" data-fmt="bottles" aria-pressed="false">Bottles</button>
+      <div class="finder-filters">
+        <div class="chips" role="group" aria-label="How it's served">
+          <button class="chip" data-fmt="" aria-pressed="true">All</button>
+          <button class="chip" data-fmt="draft" aria-pressed="false">On draft</button>
+          <button class="chip" data-fmt="bottles" aria-pressed="false">Bottles</button>
+        </div>
+        <div class="chips" data-types role="group" aria-label="Type of place"></div>
       </div>
     </header>
     <div class="finder-layout">
