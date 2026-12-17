@@ -75,6 +75,14 @@
         <div class="chips" data-tapfilters role="group" aria-label="Filter beers"></div>
       </div>
       <ol class="taps" data-taplist><li class="loading">Loading the tap list…</li></ol>
+      <details class="gone reveal" data-group-wrap="pour" hidden>
+        <summary>Bottle pours &amp; other <span data-group-count="pour"></span></summary>
+        <ul data-group="pour"></ul>
+      </details>
+      <details class="gone reveal" data-group-wrap="togo" hidden>
+        <summary>Bottles to go <span data-group-count="togo"></span></summary>
+        <ul data-group="togo"></ul>
+      </details>
       <details class="gone reveal" data-gone-wrap hidden>
         <summary>Gone for now <span data-gonecount></span></summary>
         <ul data-gone></ul>

@@ -88,11 +88,28 @@
     if (v) $("[data-visit-img]").src = v;
   });
 
+  // The Beers tab's "type" column says how a beer is served: Draft (blank = Draft), Bottle, Can, To Go, Other.
+  // Several are allowed, e.g. "Draft, To Go". Draft beers are the tap cards; Bottle/Can/Other go under
+  // "Bottle pours & other"; To Go goes under "Bottles to go". on_tap = no puts the beer under "Gone for now".
+  function serveKinds(v) {
+    var out = {};
+    K.list(String(v || "").replace(/\//g, ",")).forEach(function (t) {
+      t = t.toLowerCase().replace(/[^a-z]/g, "");
+      if (!t) return;
+      if (/togo|takeout|takehome|carryout|growler|crowler|package|sixpack|4pack|pack/.test(t)) out.togo = true;
+      else if (/draft|draught|tap|keg/.test(t)) out.draft = true;
+      else out.pour = true; // bottle, bottle pour, can, cask, other…
+    });
+    if (!out.togo && !out.pour) out.draft = true;
+    return out;
+  }
+
   // ----- Beers + Places (tap list links to the beer finder) -----
   Promise.all([K.load("beers"), K.load("places")]).then(function (r) {
     var beers = r[0].filter(function (b) { return b.name; }).map(function (b) {
       var fam = String(b.family || "").toLowerCase().trim(), abv = parseFloat(String(b.abv || "").replace("%", "")), ibu = parseFloat(b.ibu);
-      return { name: b.name, style: b.style || "", fam: FAM[fam] ? fam : "ale", abv: isFinite(abv) ? abv : null, ibu: isFinite(ibu) ? ibu : null, on: K.yes(b.on_tap), desc: b.description || "" };
+      return { name: b.name, style: b.style || "", fam: FAM[fam] ? fam : "ale", abv: isFinite(abv) ? abv : null, ibu: isFinite(ibu) ? ibu : null, on: K.yes(b.on_tap), desc: b.description || "",
+        serve: serveKinds(b.type || b.serve || b.served), price: String(b.price || "").trim() };
     });
     var places = r[1].filter(function (p) { return p.name && !K.no(p.active); });
     var elsewhere = {};
@@ -102,7 +119,8 @@
     });
     document.querySelectorAll("[data-placecount]").forEach(function (el) { el.textContent = places.length; });
 
-    var on = beers.filter(function (b) { return b.on; }), gone = beers.filter(function (b) { return !b.on; });
+    var avail = beers.filter(function (b) { return b.on; }), gone = beers.filter(function (b) { return !b.on; });
+    var on = avail.filter(function (b) { return b.serve.draft; });
     var list = $("[data-taplist]"), filter = "all";
     document.querySelectorAll("[data-tapcount]").forEach(function (el) { el.textContent = on.length; });
 
@@ -147,6 +165,18 @@
         render();
       });
     }
+    ["pour", "togo"].forEach(function (g) {
+      var items = avail.filter(function (b) { return b.serve[g]; });
+      var wrap = $('[data-group-wrap="' + g + '"]');
+      if (!wrap || !items.length) return;
+      wrap.hidden = false;
+      $('[data-group-count="' + g + '"]').textContent = items.length;
+      $('[data-group="' + g + '"]').innerHTML = items.map(function (b) {
+        return "<li><b>" + esc(b.name) + (b.price ? ' <em class="price">' + esc(/^[0-9.]+$/.test(b.price) ? "$" + b.price : b.price) + "</em>" : "") + "</b><span>" +
+          esc(b.style) + (b.abv != null ? " · " + esc(b.abv.toFixed(1)) + "%" : "") + "</span>" +
+          (b.desc ? '<span class="group-desc">' + esc(b.desc) + "</span>" : "") + "</li>";
+      }).join("");
+    });
     if (gone.length) {
       $("[data-gone-wrap]").hidden = false;
       $("[data-gonecount]").textContent = gone.length;
