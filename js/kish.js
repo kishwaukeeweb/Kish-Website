@@ -66,6 +66,7 @@
     return "";
   }
   var cache = {};
+  var OPTIONAL = { sections: true }; // tabs the site works fine without
   // Where each tab's content came from: "sheet" (live), "saved" (last copy this browser saw) or "sample".
   var SOURCES = {}, PROBLEM = "";
   function noteSource(tab, src) {
@@ -93,7 +94,8 @@
     var url = tabUrl(tab), key = "kish:" + tab;
     var sample = function () { return parseCsv(SAMPLE[tab] || ""); };
     var p;
-    if (!url) p = Promise.resolve(sample()).then(function (r) {
+    if (!url && OPTIONAL[tab] && CFG.published) p = Promise.resolve([]);
+    else if (!url) p = Promise.resolve(sample()).then(function (r) {
       if (!PROBLEM) PROBLEM = CFG.published ? "config.js has no number for some tabs" : "config.js has no Google Sheet link (pull the latest from GitHub)";
       noteSource(tab, "sample"); return r;
     });
@@ -335,6 +337,33 @@
   header();
   paintStatus();
   setInterval(paintStatus, 60000);
+
+  // Sections tab: turn parts of the home page on and off, and rename their headings.
+  // section | show (yes/no) | heading (optional new title)
+  function applySections(rows) {
+    rows.forEach(function (r) {
+      var key = String(r.section || "").toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+      key = { "on-tap-now": "on-tap", tap: "on-tap", taps: "on-tap", photos: "gallery", "visit-hours": "visit", hours: "visit", trucks: "food-trucks",
+        "our-story": "story", about: "story", "beer-finder": "finder", "today-bar": "today" }[key] || key;
+      if (!key) return;
+      var off = no(r.show), heading = String(r.heading || "").trim();
+      document.querySelectorAll('[data-section="' + key + '"]').forEach(function (el) {
+        if (off) { el.dataset.off = ""; el.hidden = true; }
+        var h = heading && el.querySelector("h2");
+        if (h) h.textContent = heading;
+      });
+      document.querySelectorAll('[data-menu="' + key + '"]').forEach(function (li) {
+        li.hidden = off;
+        var a = heading && li.querySelector("a");
+        if (a) a.lastChild.textContent = heading;
+      });
+    });
+    var n = 0; // renumber the menu so hidden sections leave no gaps
+    document.querySelectorAll(".menu-links li[data-menu]").forEach(function (li) {
+      if (!li.hidden) { var sm = li.querySelector("small"); if (sm) sm.textContent = String(++n).padStart(2, "0"); }
+    });
+  }
+  window.Kish.sectionsReady = load("sections").then(applySections).catch(function () {});
 
   window.Kish.ready = Promise.all([load("hours"), load("info")]).then(function (r) {
     var h = buildHours(r[0]);

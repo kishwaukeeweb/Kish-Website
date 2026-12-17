@@ -163,7 +163,8 @@
   K.load("photos").then(function (rows) {
     var pics = rows.map(function (r) { return { src: K.img(r.image || r.image_url || r.photo), cap: r.caption || "" }; }).filter(function (p) { return p.src; });
     if (!pics.length) return;
-    $("[data-photos-wrap]").hidden = false;
+    var wrap = $("[data-photos-wrap]");
+    K.sectionsReady.then(function () { if (wrap.dataset.off == null) wrap.hidden = false; });
     $("[data-photos]").innerHTML = pics.map(function (p) {
       return '<li><figure><img src="' + esc(p.src) + '" alt="' + esc(p.cap) + '" loading="lazy">' + (p.cap ? "<figcaption>" + esc(p.cap) + "</figcaption>" : "") + "</figure></li>";
     }).join("");

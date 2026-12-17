@@ -28,12 +28,13 @@
 <nav id="menu" class="menu" aria-hidden="true" aria-label="Site">
   <div class="menu-inner">
     <ol class="menu-links">
-      <li><a href="#on-tap"><small>01</small>On tap</a></li>
-      <li><a href="#visit"><small>02</small>Visit &amp; hours</a></li>
-      <li><a href="#food-trucks"><small>03</small>Food trucks</a></li>
-      <li><a href="#events"><small>04</small>Events</a></li>
-      <li><a href="#story"><small>05</small>Our story</a></li>
-      <li><a href="#gear"><small>06</small>Gear</a></li>
+      <li data-menu="on-tap"><a href="#on-tap"><small>01</small>On tap</a></li>
+      <li data-menu="gallery"><a href="#gallery"><small>02</small>Gallery</a></li>
+      <li data-menu="visit"><a href="#visit"><small>03</small>Visit &amp; hours</a></li>
+      <li data-menu="food-trucks"><a href="#food-trucks"><small>04</small>Food trucks</a></li>
+      <li data-menu="events"><a href="#events"><small>05</small>Events</a></li>
+      <li data-menu="story"><a href="#story"><small>06</small>Our story</a></li>
+      <li data-menu="gear"><a href="#gear"><small>07</small>Gear</a></li>
       <li class="menu-finder"><a href="finder.html"><small>→</small>Beer finder</a></li>
     </ol>
     <div class="menu-aside">
@@ -59,14 +60,14 @@
         <a class="btn btn-ghost" href="finder.html">Find our beer near you</a>
       </div>
     </div>
-    <aside class="today-card wrap" aria-label="Today at the taproom">
+    <aside class="today-card wrap" aria-label="Today at the taproom" data-section="today">
       <div class="today-item"><span class="label">Taproom</span><p data-status></p></div>
       <div class="today-item"><span class="label">On tap</span><p><b data-tapcount>–</b> beers pouring</p></div>
       <div class="today-item" data-today-truck><span class="label">Food truck</span><p>Check the schedule</p></div>
     </aside>
   </section>
 
-  <section class="section" id="on-tap">
+  <section class="section" id="on-tap" data-section="on-tap">
     <div class="wrap">
       <div class="section-head reveal">
         <p class="eyebrow">Fresh from the brewhouse</p>
@@ -81,11 +82,15 @@
     </div>
   </section>
 
-  <section class="strip" aria-label="Photos" data-photos-wrap hidden>
+  <section class="strip" id="gallery" data-section="gallery" data-photos-wrap hidden>
+    <div class="wrap section-head reveal">
+      <p class="eyebrow">Around the brewery</p>
+      <h2>Gallery</h2>
+    </div>
     <ul class="strip-track" data-photos></ul>
   </section>
 
-  <section class="section visit" id="visit">
+  <section class="section visit" id="visit" data-section="visit">
     <div class="wrap visit-grid">
       <div class="reveal">
         <p class="eyebrow">Come on in</p>
@@ -102,7 +107,7 @@
     </div>
   </section>
 
-  <section class="section" id="food-trucks">
+  <section class="section" id="food-trucks" data-section="food-trucks">
     <div class="wrap">
       <div class="section-head reveal">
         <p class="eyebrow">Eat while you drink</p>
@@ -113,7 +118,7 @@
     </div>
   </section>
 
-  <section class="section" id="events">
+  <section class="section" id="events" data-section="events">
     <div class="wrap">
       <div class="section-head reveal">
         <p class="eyebrow">What's happening</p>
@@ -123,7 +128,7 @@
     </div>
   </section>
 
-  <section class="finder-band" id="finder">
+  <section class="finder-band" id="finder" data-section="finder">
     <div class="wrap finder-band-inner reveal">
       <div>
         <p class="eyebrow">Beer finder</p>
@@ -137,7 +142,7 @@
     </div>
   </section>
 
-  <section class="section" id="story">
+  <section class="section" id="story" data-section="story">
     <div class="wrap">
       <div class="section-head reveal">
         <p class="eyebrow">Our story</p>
@@ -147,7 +152,7 @@
     </div>
   </section>
 
-  <section class="section" id="gear">
+  <section class="section" id="gear" data-section="gear">
     <div class="wrap">
       <div class="section-head reveal">
         <p class="eyebrow">Wear it proud</p>
@@ -158,7 +163,7 @@
     </div>
   </section>
 
-  <section class="section newsletter">
+  <section class="section newsletter" id="newsletter" data-section="newsletter">
     <div class="wrap newsletter-inner reveal">
       <img src="images/logo-icon-light.svg" alt="" width="56" height="56">
       <h2>Stay in the loop</h2>

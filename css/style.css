@@ -168,7 +168,7 @@ p { margin: 0 0 1em; }
 .gone li span { color: var(--mute); font-size: .85rem; }
 
 /* Photo strip */
-.strip { padding: 0 0 clamp(72px, 10vw, 120px); }
+.strip { padding: clamp(72px, 11vw, 140px) 0; border-top: 1px solid var(--line); }
 .strip-track { list-style: none; margin: 0; padding: 0 max(20px, calc((100vw - var(--wrap)) / 2)); display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: max(20px, calc((100vw - var(--wrap)) / 2)); scrollbar-width: none; }
 .strip-track::-webkit-scrollbar { display: none; }
 .strip-track li { flex: 0 0 clamp(260px, 34vw, 440px); scroll-snap-align: start; }

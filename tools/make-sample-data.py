@@ -10,7 +10,7 @@ import json, pathlib
 root = pathlib.Path(__file__).resolve().parent.parent
 names = {"beers": "beers.csv", "hours": "hours.csv", "info": "info.csv", "places": "places.csv",
          "gear": "gear.csv", "about": "about.csv", "events": "events.csv",
-         "foodtrucks": "food-trucks.csv", "photos": "photos.csv"}
+         "foodtrucks": "food-trucks.csv", "photos": "photos.csv", "sections": "sections.csv"}
 data = {k: (root / "sheet" / f).read_text(encoding="utf-8") for k, f in names.items()}
 out = "/* Made by tools/make-sample-data.py from sheet/*.csv. Don't edit by hand. */\nwindow.KISH_SAMPLE = " + json.dumps(data, indent=1, ensure_ascii=False) + ";\n"
 (root / "js" / "sample-data.js").write_text(out, encoding="utf-8")

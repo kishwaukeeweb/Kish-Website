@@ -20,6 +20,7 @@ window.KISH_SHEET = {
     about: "1575617347",        // About tab
     events: "1497300343",       // Events tab
     foodtrucks: "1816258124",   // Food Trucks tab
-    photos: "1134432309"        // Photos tab
+    photos: "1134432309",       // Photos tab
+    sections: ""                // Sections tab (optional: turns parts of the home page on and off)
   }
 };
