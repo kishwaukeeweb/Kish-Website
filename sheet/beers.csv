@@ -1,44 +1,44 @@
-name,style,family,abv,ibu,on_tap,description,type,quantity,show
-Bufflehead Brown Ale,American brown ale,ale,6.8,30,yes,"Our multiple award-winner. Toasty malt, a little chocolate, clean finish.","Draft, To Go",6-pack,yes
-English Pub Ale,English bitter,ale,4.7,35,yes,"Toasty, lightly sweet malt with English hops, floral and stone-fruit notes.",Draft,,yes
-India Pale Ale,West Coast IPA,ale,6.5,65,yes,"Citrus and pine over a dry, crisp backbone.","Draft, To Go",6-pack,yes
-Kestrel Kölsch,Kölsch,ale,4.9,22,no,Crisp and light with mild hops and a touch of fruit.,Draft,,yes
-Session Pale (Jam Session),Session pale ale,ale,4.5,30,yes,Bright tropical and citrus aroma in an easy-drinking pale.,Draft,,yes
-Woodpecker Red (Elves Red),Hoppy red ale,ale,5.1,30,yes,"Caramel malt and a hoppy kick, easy to drink.",Draft,,yes
-Baltic Porter,Baltic porter,lager,8.2,30,yes,"Full-bodied, malty and chocolatey, lagered smooth.","Draft, To Go",6-pack,yes
-Loro Lima Lager,Mexican-style lager,lager,4.2,15,yes,Light lager with lime and a pinch of salt.,Draft,,yes
-Märzen,Märzen,lager,5.5,30,yes,Malty amber lager with classic noble hops.,Draft,,yes
-Pollinator Doppelbock,Doppelbock,lager,7.7,30,yes,"Mahogany, bready and toasty with dark fruit.",Draft,,yes
-Sandhill Lager,India pale lager,lager,5.5,40,yes,Crisp lager with citrus and floral hops.,Draft,,yes
-Schwarzbier,German black lager,lager,4.5,20,yes,"Dark and light-bodied, with chocolate and gentle roast.",Draft,,yes
-Vienna-Style Lager,Vienna lager,lager,5.1,30,no,,Draft,,yes
-Experimental Pale Ale,Pale ale,ale,6,40,no,,Draft,,yes
-Zwickelbier,Unfiltered pilsner,lager,5,35,no,,Draft,,yes
-Operation Wild Horse,Citrus lager (collab),lager,5,10,no,,Draft,,yes
-Hat Trick,Belgian table bier (collab),ale,4.1,20,no,,Draft,,yes
-B.A. Pollinator Doppelbock,Barrel-aged sour,sour,7.5,,yes,,Bottle,,yes
-Hefeweizen,Bavarian wheat,ale,4.8,10,no,,Draft,,yes
-Cherry-Pom Gose,Kettle sour,sour,3.9,2,no,,Draft,,yes
-Buck Stout,Oatmeal stout,stout,5.8,30,no,,Draft,,yes
-Tart Raspberry Saison,Barrel-aged saison,sour,5.5,30,no,,Draft,,yes
-Maibock,Spring bock,lager,7.3,30,no,,Draft,,yes
-Tart Peach,Barrel-aged golden sour,sour,4.2,15,no,,Draft,,yes
-Cascadian Dark Lager,Dark hoppy lager,lager,7,50,no,,Draft,,yes
-Citrus Radler,Radler,lager,4,15,no,,Draft,,yes
-Flanders Sour Brown,Sour brown,sour,7.9,20,no,,Draft,,yes
-Oktoberfest,Festbier,lager,6,22,no,,Draft,,yes
-Nitro Stout,Stout on nitro,stout,4.5,20,no,,Draft,,yes
-Amber Ale,Amber ale,ale,5.4,25,no,,Draft,,yes
-Cranberry Orange Gose,Kettle sour,sour,3.9,2,no,,Draft,,yes
-Imperial Red,Imperial red ale,ale,8.2,80,no,,Draft,,yes
-Rye Doppelbock,Doppelbock,lager,8,40,no,,Draft,,yes
-Great Horned Imperial Stout B.A.,Whiskey barrel-aged stout,stout,9.9,40,yes,,"Bottle, To Go",Single bottle,yes
-Imperial Stout,Imperial stout,stout,9.7,40,no,,Draft,,yes
-Belgian-Style Saison,Saison,ale,5,30,no,,Draft,,yes
-Pilsner,German pils,lager,5,35,no,,Draft,,yes
-Lager,Pale lager,lager,4.2,15,no,,Draft,,yes
-Imperial IPA,West Coast double IPA,ale,11,80,no,,Draft,,yes
-Tangerine Gose,Kettle sour,sour,3.9,2,no,,Draft,,yes
-Birdie Blonde,German helles,lager,5,15,no,,Draft,,yes
-Pale Ale,American pale ale,ale,5,35,no,,Draft,,yes
-India Pale Lager,Dry-hopped pale lager,lager,5,35,no,,Draft,,yes
+name,style,family,abv,ibu,on_tap,description,type,quantity,manufacturer,show
+Bufflehead Brown Ale,American brown ale,ale,6.8,30,yes,"Our multiple award-winner. Toasty malt, a little chocolate, clean finish.","Draft, To Go",6-pack,,yes
+English Pub Ale,English bitter,ale,4.7,35,yes,"Toasty, lightly sweet malt with English hops, floral and stone-fruit notes.",Draft,,,yes
+India Pale Ale,West Coast IPA,ale,6.5,65,yes,"Citrus and pine over a dry, crisp backbone.","Draft, To Go",6-pack,,yes
+Kestrel Kölsch,Kölsch,ale,4.9,22,no,Crisp and light with mild hops and a touch of fruit.,Draft,,,yes
+Session Pale (Jam Session),Session pale ale,ale,4.5,30,yes,Bright tropical and citrus aroma in an easy-drinking pale.,Draft,,,yes
+Woodpecker Red (Elves Red),Hoppy red ale,ale,5.1,30,yes,"Caramel malt and a hoppy kick, easy to drink.",Draft,,,yes
+Baltic Porter,Baltic porter,lager,8.2,30,yes,"Full-bodied, malty and chocolatey, lagered smooth.","Draft, To Go",6-pack,,yes
+Loro Lima Lager,Mexican-style lager,lager,4.2,15,yes,Light lager with lime and a pinch of salt.,Draft,,,yes
+Märzen,Märzen,lager,5.5,30,yes,Malty amber lager with classic noble hops.,Draft,,,yes
+Pollinator Doppelbock,Doppelbock,lager,7.7,30,yes,"Mahogany, bready and toasty with dark fruit.",Draft,,,yes
+Sandhill Lager,India pale lager,lager,5.5,40,yes,Crisp lager with citrus and floral hops.,Draft,,,yes
+Schwarzbier,German black lager,lager,4.5,20,yes,"Dark and light-bodied, with chocolate and gentle roast.",Draft,,,yes
+Vienna-Style Lager,Vienna lager,lager,5.1,30,no,,Draft,,,yes
+Experimental Pale Ale,Pale ale,ale,6,40,no,,Draft,,,yes
+Zwickelbier,Unfiltered pilsner,lager,5,35,no,,Draft,,,yes
+Operation Wild Horse,Citrus lager (collab),lager,5,10,no,,Draft,,,yes
+Hat Trick,Belgian table bier (collab),ale,4.1,20,no,,Draft,,,yes
+B.A. Pollinator Doppelbock,Barrel-aged sour,sour,7.5,,yes,,Bottle,,Kishwaukee Brewing Co.,yes
+Hefeweizen,Bavarian wheat,ale,4.8,10,no,,Draft,,,yes
+Cherry-Pom Gose,Kettle sour,sour,3.9,2,no,,Draft,,,yes
+Buck Stout,Oatmeal stout,stout,5.8,30,no,,Draft,,,yes
+Tart Raspberry Saison,Barrel-aged saison,sour,5.5,30,no,,Draft,,,yes
+Maibock,Spring bock,lager,7.3,30,no,,Draft,,,yes
+Tart Peach,Barrel-aged golden sour,sour,4.2,15,no,,Draft,,,yes
+Cascadian Dark Lager,Dark hoppy lager,lager,7,50,no,,Draft,,,yes
+Citrus Radler,Radler,lager,4,15,no,,Draft,,,yes
+Flanders Sour Brown,Sour brown,sour,7.9,20,no,,Draft,,,yes
+Oktoberfest,Festbier,lager,6,22,no,,Draft,,,yes
+Nitro Stout,Stout on nitro,stout,4.5,20,no,,Draft,,,yes
+Amber Ale,Amber ale,ale,5.4,25,no,,Draft,,,yes
+Cranberry Orange Gose,Kettle sour,sour,3.9,2,no,,Draft,,,yes
+Imperial Red,Imperial red ale,ale,8.2,80,no,,Draft,,,yes
+Rye Doppelbock,Doppelbock,lager,8,40,no,,Draft,,,yes
+Great Horned Imperial Stout B.A.,Whiskey barrel-aged stout,stout,9.9,40,yes,,"Bottle, To Go",Single bottle,Kishwaukee Brewing Co.,yes
+Imperial Stout,Imperial stout,stout,9.7,40,no,,Draft,,,yes
+Belgian-Style Saison,Saison,ale,5,30,no,,Draft,,,yes
+Pilsner,German pils,lager,5,35,no,,Draft,,,yes
+Lager,Pale lager,lager,4.2,15,no,,Draft,,,yes
+Imperial IPA,West Coast double IPA,ale,11,80,no,,Draft,,,yes
+Tangerine Gose,Kettle sour,sour,3.9,2,no,,Draft,,,yes
+Birdie Blonde,German helles,lager,5,15,no,,Draft,,,yes
+Pale Ale,American pale ale,ale,5,35,no,,Draft,,,yes
+India Pale Lager,Dry-hopped pale lager,lager,5,35,no,,Draft,,,yes

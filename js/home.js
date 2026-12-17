@@ -109,7 +109,8 @@
     var beers = r[0].filter(function (b) { return b.name && !K.no(b.show); }).map(function (b) {
       var fam = String(b.family || "").toLowerCase().trim(), abv = parseFloat(String(b.abv || "").replace("%", "")), ibu = parseFloat(b.ibu);
       return { name: b.name, style: b.style || "", fam: FAM[fam] ? fam : "ale", abv: isFinite(abv) ? abv : null, ibu: isFinite(ibu) ? ibu : null, on: K.yes(b.on_tap), desc: b.description || "",
-        serve: serveKinds(b.type || b.serve || b.served), qty: String(b.quantity || b.qty || b.size || "").trim() };
+        serve: serveKinds(b.type || b.serve || b.served), qty: String(b.quantity || b.qty || b.size || "").trim(),
+        maker: String(b.manufacturer || b.maker || b.made_by || b.brand || "").trim() };
     });
     var places = r[1].filter(function (p) { return p.name && !K.no(p.active); });
     var elsewhere = {};
@@ -172,7 +173,9 @@
       wrap.hidden = false;
       $('[data-group-count="' + g + '"]').textContent = items.length;
       $('[data-group="' + g + '"]').innerHTML = items.map(function (b) {
-        return "<li><b>" + esc(b.name) + "</b>" + (b.qty ? '<span class="qty">' + esc(b.qty) + "</span>" : "") + "<span>" +
+        return "<li><b>" + esc(b.name) + "</b>" + (g === "pour"
+          ? (b.maker ? '<span class="maker">' + esc(b.maker) + "</span>" : "")
+          : (b.qty ? '<span class="qty">' + esc(b.qty) + "</span>" : "")) + "<span>" +
           esc(b.style) + (b.abv != null ? " · " + esc(b.abv.toFixed(1)) + "%" : "") + "</span>" +
           (b.desc ? '<span class="group-desc">' + esc(b.desc) + "</span>" : "") + "</li>";
       }).join("");

@@ -169,6 +169,7 @@ p { margin: 0 0 1em; }
 .gone li span { color: var(--mute); font-size: .85rem; }
 .gone:not([hidden]) ~ .gone { margin-top: 12px; }
 .gone li .qty { color: var(--amber); font-weight: 600; margin-top: 2px; }
+.gone li .maker { color: var(--teal); font-weight: 600; margin-top: 2px; }
 .gone li .group-desc { margin-top: 4px; }
 
 /* Photo strip */
