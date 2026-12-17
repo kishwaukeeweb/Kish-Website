@@ -74,11 +74,15 @@
 
   function render(fit) {
     var shown = places.filter(matches);
-    shown.forEach(function (p) { p._d = state.me && p.lat != null ? miles(state.me, p) : null; });
+    var tap = places.filter(function (p) { return p.type === "taproom" && p.lat != null; })[0] || { lat: 42.300088, lon: -88.416226 };
+    shown.forEach(function (p) {
+      p._d = state.me && p.lat != null ? miles(state.me, p) : null;
+      p._t = p.lat != null ? miles(tap, p) : null;
+    });
     shown.sort(function (a, b) {
       if (state.me) return (a._d == null ? 1e9 : a._d) - (b._d == null ? 1e9 : b._d);
       if ((a.type === "taproom") !== (b.type === "taproom")) return a.type === "taproom" ? -1 : 1;
-      return 0;
+      return (a._t == null ? 1e9 : a._t) - (b._t == null ? 1e9 : b._t); // closest to the taproom first
     });
     countEl.textContent = shown.length + (shown.length === 1 ? " place" : " places") + (state.beer ? " with " + state.beer : "") + (state.me ? ", closest first" : "");
     listEl.innerHTML = shown.length ? shown.map(card).join("") :
