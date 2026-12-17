@@ -187,7 +187,7 @@ p { margin: 0 0 1em; }
 .hours li.today { color: var(--amber); font-weight: 600; }
 .hours li.today span:first-child::after { content: "Today"; font: 700 .62rem/1 var(--body); letter-spacing: .12em; text-transform: uppercase; background: var(--amber); color: #1b1305; padding: 4px 7px; border-radius: 99px; margin-left: 10px; vertical-align: 2px; }
 .hours .sp-head { border: 0; padding-top: 22px; font: 600 .75rem/1 var(--body); letter-spacing: .14em; text-transform: uppercase; color: var(--teal); }
-.hours .special small { display: block; color: var(--mute); font-size: .82rem; }
+.hours .special small { display: block; color: var(--amber); font-size: .82rem; }
 .hours.compact { margin: 0; font-size: .92rem; }
 .hours.compact li { padding: 6px 0; }
 .hours.compact li.today span:first-child::after { display: none; }
