@@ -67,7 +67,7 @@
   }
   var cache = {};
   // Where each tab's content came from: "sheet" (live), "saved" (last copy this browser saw) or "sample".
-  var SOURCES = {};
+  var SOURCES = {}, PROBLEM = "";
   function noteSource(tab, src) {
     SOURCES[tab] = src;
     clearTimeout(noteSource.t);
@@ -84,7 +84,8 @@
     el.className = off.length ? "warn" : "ok";
     el.textContent = !off.length ? "Live from the Google Sheet (" + tabs.length + " tabs)"
       : (sample.length ? "Sample data, not the Google Sheet: " + sample.join(", ") + ". " : "") +
-        (saved.length ? "Couldn't reach the Google Sheet, showing the last saved copy: " + saved.join(", ") + "." : "");
+        (saved.length ? "Couldn't reach the Google Sheet, showing the last saved copy: " + saved.join(", ") + "." : "") +
+        (PROBLEM ? " Why: " + PROBLEM + "." : "");
   }
   // Resolves to an array of row objects. Falls back to the last copy this browser saw, then to the sample data.
   function load(tab) {
@@ -92,7 +93,10 @@
     var url = tabUrl(tab), key = "kish:" + tab;
     var sample = function () { return parseCsv(SAMPLE[tab] || ""); };
     var p;
-    if (!url) p = Promise.resolve(sample()).then(function (r) { noteSource(tab, "sample"); return r; });
+    if (!url) p = Promise.resolve(sample()).then(function (r) {
+      if (!PROBLEM) PROBLEM = CFG.published ? "config.js has no number for some tabs" : "config.js has no Google Sheet link (pull the latest from GitHub)";
+      noteSource(tab, "sample"); return r;
+    });
     else {
       p = fetch(url, { cache: "no-cache" }).then(function (r) {
         if (!r.ok) throw new Error("HTTP " + r.status);
@@ -104,6 +108,7 @@
         return parseCsv(t);
       }).catch(function (e) {
         console.warn("Kishwaukee site: couldn't read the " + tab + " tab (" + e.message + "); using a saved copy.");
+        if (!PROBLEM) PROBLEM = "the browser couldn't read the sheet (" + e.message + (location.protocol === "file:" ? "; page opened as a file" : "") + ")";
         var saved = null;
         try { saved = localStorage.getItem(key); } catch (e2) { /* ignore */ }
         noteSource(tab, saved ? "saved" : "sample");
