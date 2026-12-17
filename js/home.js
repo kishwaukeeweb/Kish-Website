@@ -6,11 +6,79 @@
 
   function $(sel) { return document.querySelector(sel); }
   function sectionEmpty(el, msg) { el.innerHTML = '<li class="empty">' + msg + "</li>"; }
-  function upcoming(rows, keepToday) {
-    var today = K.now().iso;
-    return rows.map(function (r) { r._date = K.parseDate(r.date); return r; })
-      .filter(function (r) { return r._date && (keepToday ? r._date >= today : r._date > today); })
-      .sort(function (a, b) { return a._date < b._date ? -1 : a._date > b._date ? 1 : (K.parseTime(a.start) || 0) - (K.parseTime(b.start) || 0); });
+  // ----- Dates for Events and Food Trucks -----
+  // date:      one date, or several separated by commas (2026-12-19, 2027-01-08) for events with no pattern
+  // repeat:    blank, "weekly", "every 2 weeks" or "monthly" (same weekday, e.g. every 2nd Tuesday), starting from the first date
+  // until:     last date a repeat runs (blank = keeps going)
+  // show:      "no" hides the row
+  // show_from: the row stays hidden until this date
+  // canceled:  "yes" cancels every date in the row; or list the canceled dates
+  function dateList(v) {
+    return String(v || "").split(/[;\n]|,(?!\s*\d{4}\s*(?:$|[,;\n]))/).map(function (x) { return K.parseDate(x); }).filter(Boolean);
+  }
+  function isoAdd(iso, n) { return K.addDays(iso, n); }
+  function nthWeekday(iso) {
+    var p = iso.split("-").map(Number), d = new Date(Date.UTC(p[0], p[1] - 1, p[2]));
+    return { dow: d.getUTCDay(), nth: Math.ceil(p[2] / 7), last: p[2] + 7 > new Date(Date.UTC(p[0], p[1], 0)).getUTCDate() };
+  }
+  function monthDay(y, m, dow, nth, last) { // nth weekday of a month (or the last one)
+    var days = new Date(Date.UTC(y, m, 0)).getUTCDate(), first = new Date(Date.UTC(y, m - 1, 1)).getUTCDay();
+    var day = 1 + ((dow - first + 7) % 7) + (nth - 1) * 7;
+    if (last || day > days) { day = 1 + ((dow - first + 7) % 7); while (day + 7 <= days) day += 7; }
+    return y + "-" + String(m).padStart(2, "0") + "-" + String(day).padStart(2, "0");
+  }
+  // Every date the row happens from today through `horizon` days ahead (or until the "until" date).
+  function occurrences(r, horizon) {
+    var today = K.now().iso, end = isoAdd(today, horizon), until = K.parseDate(r.until);
+    if (until && until < end) end = until;
+    var dates = dateList(r.date), rep = String(r.repeat || "").toLowerCase(), out = [];
+    if (!dates.length) return out;
+    if (/week|month|daily|every/.test(rep) && dates.length) {
+      var start = dates[0], step = /2|two|other|bi/.test(rep) ? 14 : 7;
+      if (/month/.test(rep)) {
+        var w = nthWeekday(start), p = start.split("-").map(Number), y = p[0], m = p[1];
+        for (var i = 0; i < 60; i++) {
+          var iso = monthDay(y, m, w.dow, w.nth, w.last);
+          if (iso > end) break;
+          if (iso >= start && iso >= today) out.push(iso);
+          m++; if (m > 12) { m = 1; y++; }
+        }
+      } else {
+        if (/daily|every day/.test(rep)) step = 1;
+        var cur = start;
+        if (cur < today) { // jump ahead to the first date on or after today
+          var a = cur.split("-").map(Number), t = today.split("-").map(Number);
+          var gap = Math.round((Date.UTC(t[0], t[1] - 1, t[2]) - Date.UTC(a[0], a[1] - 1, a[2])) / 864e5);
+          cur = isoAdd(cur, Math.ceil(gap / step) * step);
+        }
+        for (var k = 0; k < 400 && cur <= end; k++) { out.push(cur); cur = isoAdd(cur, step); }
+      }
+      dates.slice(1).forEach(function (x) { if (x >= today && x <= end && out.indexOf(x) < 0) out.push(x); }); // extra one-off dates
+    } else {
+      dates.forEach(function (x) { if (x >= today && (!until || x <= until)) out.push(x); });
+    }
+    return out.sort();
+  }
+  function visible(r) {
+    if (K.no(r.show)) return false;
+    var from = K.parseDate(r.show_from);
+    return !(from && K.now().iso < from);
+  }
+  function canceledOn(r, iso) {
+    if (K.yes(r.canceled)) return true;
+    return dateList(r.canceled).indexOf(iso) >= 0;
+  }
+  function repeatLabel(r, iso) {
+    var rep = String(r.repeat || "").toLowerCase(), d = K.dateParts(iso);
+    if (!rep) return "";
+    if (/daily|every day/.test(rep)) return "Every day";
+    if (/month/.test(rep)) {
+      var w = nthWeekday(dateList(r.date)[0] || iso);
+      return "Every " + (w.last && w.nth > 4 ? "last" : ["", "1st", "2nd", "3rd", "4th", "5th"][w.nth]) + " " + d.dowLong + " of the month";
+    }
+    if (/2|two|other|bi/.test(rep)) return "Every other " + d.dowLong;
+    if (/week|every/.test(rep)) return "Every " + d.dowLong;
+    return "";
   }
 
   // ----- Hero and info-driven pictures -----
@@ -101,36 +169,57 @@
     }).join("");
   });
 
-  // ----- Food trucks -----
+  // ----- Food trucks: each date is its own card, canceled ones stay listed and marked -----
   K.load("foodtrucks").then(function (rows) {
-    var el = $("[data-trucks]"), items = upcoming(rows.filter(function (r) { return r.truck; }), true).slice(0, 8);
-    var today = K.now().iso, todayTruck = items.filter(function (t) { return t._date === today; });
-    var tt = $("[data-today-truck] p");
-    if (todayTruck.length) tt.innerHTML = todayTruck.map(function (t) { return "<b>" + esc(t.truck) + "</b>" + (K.timeSpan(t.start, t.end) ? " · " + esc(K.timeSpan(t.start, t.end)) : ""); }).join("<br>");
-    else if (items.length) tt.innerHTML = "Next: <b>" + esc(items[0].truck) + "</b>, " + esc(K.relDay(items[0]._date).replace("Tomorrow", "tomorrow"));
+    var el = $("[data-trucks]"), today = K.now().iso, items = [];
+    rows.filter(function (r) { return r.truck && visible(r); }).forEach(function (r) {
+      occurrences(r, 28).forEach(function (iso) { items.push({ r: r, iso: iso, off: canceledOn(r, iso) }); });
+    });
+    items.sort(function (a, b) { return a.iso < b.iso ? -1 : a.iso > b.iso ? 1 : (K.parseTime(a.r.start) || 0) - (K.parseTime(b.r.start) || 0); });
+    items = items.slice(0, 8);
+    var tt = $("[data-today-truck] p"), todays = items.filter(function (t) { return t.iso === today; }), next = items.filter(function (t) { return !t.off; })[0];
+    if (todays.length) tt.innerHTML = todays.map(function (t) {
+      return "<b>" + esc(t.r.truck) + "</b>" + (t.off ? ' · <span class="canceled-tag">Canceled</span>' : (K.timeSpan(t.r.start, t.r.end) ? " · " + esc(K.timeSpan(t.r.start, t.r.end)) : ""));
+    }).join("<br>");
+    else if (next) tt.innerHTML = "Next: <b>" + esc(next.r.truck) + "</b>, " + esc(K.relDay(next.iso).replace("Tomorrow", "tomorrow"));
     else tt.innerHTML = '<a href="#food-trucks">See the schedule</a>';
     if (!items.length) { sectionEmpty(el, "No trucks on the schedule yet. Check back soon."); return; }
     el.innerHTML = items.map(function (t, i) {
-      var d = K.dateParts(t._date), link = K.safeUrl(t.link), name = esc(t.truck);
-      return '<li class="truck reveal' + (t._date === today ? " is-today" : "") + '" style="--i:' + (i % 6) + '">' +
-        '<div class="date-block"><span>' + (t._date === today ? "Today" : esc(d.dow)) + "</span><b>" + d.day + "</b><span>" + esc(d.mon) + "</span></div>" +
-        "<div><h3>" + (link ? '<a href="' + esc(link) + '" target="_blank" rel="noopener">' + name + "</a>" : name) + "</h3>" +
-        "<p>" + [esc(t.food), esc(K.timeSpan(t.start, t.end))].filter(Boolean).join(" · ") + "</p></div></li>";
+      var d = K.dateParts(t.iso), link = K.safeUrl(t.r.link), name = esc(t.r.truck);
+      return '<li class="truck reveal' + (t.iso === today ? " is-today" : "") + (t.off ? " is-canceled" : "") + '" style="--i:' + (i % 6) + '">' +
+        '<div class="date-block"><span>' + (t.iso === today ? "Today" : esc(d.dow)) + "</span><b>" + d.day + "</b><span>" + esc(d.mon) + "</span></div>" +
+        "<div><h3>" + (link && !t.off ? '<a href="' + esc(link) + '" target="_blank" rel="noopener">' + name + "</a>" : name) + "</h3>" +
+        (t.off ? '<p><span class="canceled-tag">Canceled</span></p>' : "<p>" + [esc(t.r.food), esc(K.timeSpan(t.r.start, t.r.end))].filter(Boolean).join(" · ") + "</p>") + "</div></li>";
     }).join("");
     K.reveal(el);
   });
 
-  // ----- Events -----
+  // ----- Events: one card per row; repeating events show "Every Wednesday" and the next date -----
   K.load("events").then(function (rows) {
-    var el = $("[data-events]"), items = upcoming(rows.filter(function (r) { return r.title; }), true).slice(0, 6);
+    var el = $("[data-events]"), items = [];
+    rows.filter(function (r) { return r.title && visible(r); }).forEach(function (r) {
+      var dates = occurrences(r, 400);
+      if (!dates.length) return;
+      var live = dates.filter(function (x) { return !canceledOn(r, x); });
+      if (!live.length) { items.push({ r: r, iso: dates[0], off: true, skipped: [] }); return; }
+      items.push({ r: r, iso: live[0], off: false, skipped: dates.filter(function (x) { return canceledOn(r, x) && x <= K.addDays(K.now().iso, 30); }), more: r.repeat ? [] : live.slice(1, 4) });
+    });
+    items.sort(function (a, b) { return a.iso < b.iso ? -1 : a.iso > b.iso ? 1 : 0; });
+    items = items.slice(0, 6);
     if (!items.length) { sectionEmpty(el, "Nothing on the calendar right now. Follow us on Instagram or Facebook for what's next."); return; }
     el.innerHTML = items.map(function (ev, i) {
-      var d = K.dateParts(ev._date), pic = K.img(ev.image), link = K.safeUrl(ev.link), time = K.timeSpan(ev.start, ev.end);
-      return '<li class="event reveal' + (pic ? " has-pic" : "") + '" style="--i:' + (i % 6) + '">' +
+      var r = ev.r, d = K.dateParts(ev.iso), pic = K.img(r.image), link = K.safeUrl(r.link), time = K.timeSpan(r.start, r.end), rep = repeatLabel(r, ev.iso);
+      var when = rep ? "<b>" + esc(rep) + "</b>" + (time ? " · " + esc(time) : "") + '<br><span class="next">Next: ' + esc(K.relDay(ev.iso)) + "</span>"
+        : "<b>" + esc(K.relDay(ev.iso)) + "</b>" + (time ? " · " + esc(time) : "");
+      var notes = "";
+      if (ev.off) notes = '<p><span class="canceled-tag">Canceled</span></p>';
+      else if (ev.skipped.length) notes = '<p class="event-note">No ' + esc(r.title) + " on " + ev.skipped.map(function (x) { return esc(K.dateParts(x).medium); }).join(", ") + "</p>";
+      if (ev.more && ev.more.length) notes += '<p class="event-note">Also ' + ev.more.map(function (x) { return esc(K.dateParts(x).medium.replace(/^\w+, /, "")); }).join(", ") + "</p>";
+      return '<li class="event reveal' + (pic ? " has-pic" : "") + (ev.off ? " is-canceled" : "") + '" style="--i:' + (i % 6) + '">' +
         (pic ? '<img src="' + esc(pic) + '" alt="" loading="lazy">' : "") +
-        '<div class="event-body"><p class="event-when"><b>' + esc(K.relDay(ev._date)) + "</b>" + (time ? " · " + esc(time) : "") + "</p>" +
-        "<h3>" + esc(ev.title) + "</h3>" + (ev.description ? "<p>" + esc(ev.description) + "</p>" : "") +
-        (link ? '<a class="more" href="' + esc(link) + '" target="_blank" rel="noopener">Details →</a>' : "") + "</div>" +
+        '<div class="event-body"><p class="event-when">' + when + "</p>" +
+        "<h3>" + esc(r.title) + "</h3>" + (r.description ? "<p>" + esc(r.description) + "</p>" : "") + notes +
+        (link && !ev.off ? '<a class="more" href="' + esc(link) + '" target="_blank" rel="noopener">Details →</a>' : "") + "</div>" +
         '<div class="event-date" aria-hidden="true"><b>' + d.day + "</b><span>" + esc(d.mon) + "</span></div></li>";
     }).join("");
     K.reveal(el);

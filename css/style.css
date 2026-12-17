@@ -346,3 +346,9 @@ p { margin: 0 0 1em; }
 .menu-links a[aria-current] { color: var(--amber); }
 .announce:not([hidden]) + .finder-page { padding-top: 0; }
 .show-all { margin-top: 16px; width: 100%; justify-content: center; border-color: var(--line); color: var(--text); background: var(--card); cursor: pointer; }
+.canceled-tag { display: inline-block; font: 700 .7rem/1 var(--body); letter-spacing: .12em; text-transform: uppercase; color: #ffb4a8; background: rgba(224, 101, 90, .16); border: 1px solid rgba(224, 101, 90, .5); padding: 5px 8px; border-radius: 999px; }
+.truck.is-canceled h3, .event.is-canceled h3 { text-decoration: line-through; text-decoration-color: rgba(224, 101, 90, .8); color: var(--mute); }
+.truck.is-canceled .date-block, .event.is-canceled .event-date { opacity: .5; }
+.truck.is-canceled.is-today { border-color: rgba(224, 101, 90, .6); background: var(--card); }
+.event-when .next { color: var(--mute); }
+.event-note { font-size: .85rem !important; color: var(--amber) !important; margin: 0 0 8px; }

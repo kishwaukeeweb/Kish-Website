@@ -49,8 +49,20 @@ The current photos and logo came from kishwaukeebrewing.com.
 
 ### New tabs
 - **About** (`about.csv`): heading, text, image. Each row is one block of the "Our story" section, alternating sides.
-- **Events** (`events.csv`): date, start, end, title, description, link, image. Past events hide by themselves; the next 6 show.
-- **Food Trucks** (`food-trucks.csv`): date, start, end, truck, food, link. Today's truck shows at the top of the page; past dates hide by themselves.
+- **Events** (`events.csv`): date, start, end, title, description, link, image, repeat, until, show, show_from, canceled. The next 6 show; past ones hide by themselves.
+- **Food Trucks** (`food-trucks.csv`): date, start, end, truck, food, link, repeat, until, show, canceled. Today's truck shows at the top of the page.
+
+**Repeating, hidden and canceled (Events and Food Trucks)**
+| column | what to put |
+|---|---|
+| date | One date, or several separated by commas for something that repeats with no pattern: `1/8/2027, 2/12/2027, 3/26/2027` |
+| repeat | Blank, `weekly`, `every 2 weeks` or `monthly` (same weekday each month, e.g. the 1st Tuesday). Starts from the date. |
+| until | Last date a repeat runs. Blank = keeps going. |
+| show | `no` hides the row without deleting it |
+| show_from | Keeps the row hidden until this date (for things booked far ahead) |
+| canceled | `yes` cancels it, or list the canceled dates (`12/23/2026`) for one week of a repeat. Canceled trucks stay listed and marked "Canceled"; a canceled week of a repeating event shows "No trivia on Dec 23". |
+
+A repeating event shows once, as "Every Wednesday · Next: Today". Columns are matched by their header name, so new columns can go anywhere in the tab.
 - **Photos** (`photos.csv`): image, caption. The scrolling photo strip under the tap list. Leave the tab empty to hide the strip.
 
 Delete the rows that start with `SAMPLE` before going live.

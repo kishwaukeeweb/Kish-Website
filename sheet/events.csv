@@ -1,5 +1,8 @@
-date,start,end,title,description,link,image
-2026-12-19,2 pm,6 pm,SAMPLE Ugly Sweater Saturday,Wear your worst sweater and get $1 off your first pour.,,
-2026-12-31,8 pm,1 am,SAMPLE New Year's Eve Party,Live music and a midnight toast in the taproom.,,
-2027-01-10,1 pm,4 pm,SAMPLE Baltic Porter Release,Our winter favorite returns on draft and in bottles to go.,,about-4.jpg
-2027-01-22,7 pm,9 pm,SAMPLE Trivia Night,Teams of up to six. Prizes for the top three.,,
+date,start,end,title,description,link,image,repeat,until,show,show_from,canceled
+2026-12-16,7 pm,9 pm,SAMPLE Trivia Night,"Teams of up to six, every Wednesday. Prizes for the top three.",,,weekly,,yes,,2026-12-23
+2026-12-19,2 pm,6 pm,SAMPLE Ugly Sweater Saturday,Wear your worst sweater and get $1 off your first pour.,,,,,yes,,
+2026-12-31,8 pm,1 am,SAMPLE New Year's Eve Party,Live music and a midnight toast in the taproom.,,,,,yes,,
+2027-01-10,1 pm,4 pm,SAMPLE Baltic Porter Release,Our winter favorite returns on draft and in bottles to go.,,about-4.jpg,,,yes,,
+"2027-01-08, 2027-02-12, 2027-03-26",6 pm,9 pm,SAMPLE Live Music,Local bands in the taproom. No cover.,,,,,yes,,
+2027-01-05,6 pm,8 pm,SAMPLE Homebrew Club,"Bring a bottle to share, every 1st Tuesday.",,,monthly,,yes,,
+2027-06-12,12 pm,10 pm,SAMPLE Summer Fest,"Booked early, stays hidden until May 1.",,,,,yes,2027-05-01,
