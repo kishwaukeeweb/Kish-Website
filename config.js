@@ -12,15 +12,15 @@
 window.KISH_SHEET = {
   published: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQp5tdcG7aifu9bbAtEgX299eUb_w66XHCqxAaSPPu1RptSU2aHLsFL7GwtO3ZTmA/pub?output=csv",
   tabs: {
-    beers: "1185586962",        // Beers tab
-    hours: "1127420529",        // Hours tab
-    info: "1239836852",         // Info tab
-    places: "1634327976",       // Places tab (beer finder)
-    gear: "1369106625",         // Gear tab
-    about: "1575617347",        // About tab
-    events: "1497300343",       // Events tab
-    foodtrucks: "1816258124",   // Food Trucks tab
-    photos: "1134432309",       // Photos tab
-    sections: ""                // Sections tab (optional: turns parts of the home page on and off)
+    beers: "45399512",        // Beers tab
+    hours: "1710395393",        // Hours tab
+    info: "1439267209",         // Info tab
+    places: "1629110576",       // Places tab (beer finder)
+    gear: "725810075",         // Gear tab
+    about: "1108746095",        // About tab
+    events: "1926348080",       // Events tab
+    foodtrucks: "1652226821",   // Food Trucks tab
+    photos: "829365780",       // Photos tab
+    sections: "962706647"              // Sections tab (optional: turns parts of the home page on and off)
   }
 };
