@@ -60,6 +60,7 @@ p { margin: 0 0 1em; }
 
 .menu-btn { width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--line); background: rgba(244, 239, 230, .07); display: grid; place-content: center; gap: 5px; cursor: pointer; padding: 0; flex: none; }
 .status-pill + .menu-btn { margin-left: 0; }
+.menu-btn { order: -1; } /* menu button sits at the top left, before the logo */
 .menu-btn span { display: block; width: 20px; height: 2px; background: var(--text); border-radius: 2px; transition: transform .3s, opacity .2s; }
 .menu-open .menu-btn span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
 .menu-open .menu-btn span:nth-child(2) { opacity: 0; }
