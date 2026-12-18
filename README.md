@@ -1,4 +1,4 @@
-# Kishwaukee Brewing Co. website (modern version)
+# Kishwaukee Brewing Co. website
 
 A one-page website for Kishwaukee Brewing Co. (Woodstock, Illinois) plus a separate **beer finder** page.
 Everything that changes lives in **one Google Sheet**: the same sheet as the first website, with a few new tabs.
