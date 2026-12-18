@@ -1,7 +1,7 @@
-name,type,address,city,state,zip,draft,bottles,phone,website,verified,active,lat,lon,notes
-Kishwaukee Brewing Co. Taproom,taproom,1900 Dillard Ct,Woodstock,IL,60098,"India Pale Ale, Bufflehead Brown Ale, Schwarzbier","India Pale Ale, Pilsner, Bufflehead Brown Ale",815-308-5232,https://www.kishwaukeebrewing.com,2026-12-15,yes,42.300088,-88.416226,Always first in the list
-SAMPLE Square Tap House,bar,110 Main St,Woodstock,IL,60098,"India Pale Ale, Schwarzbier",,,,2026-12-01,yes,42.3155,-88.4475,Sample row - delete
-SAMPLE Lakeside Bottle Shop,Bottle Shop,45 Virginia St,Crystal Lake,IL,60014,,"India Pale Ale, Pilsner",,,2026-12-03,yes,42.2425,-88.3200,Sample row - delete
-SAMPLE Riverbend Tavern,bar,310 Riverside Dr,McHenry,IL,60050,"India Pale Ale, Bufflehead Brown Ale",,,,2026-11-18,yes,42.3412,-88.2635,Sample row - delete
-SAMPLE Prairie Fork Kitchen,restaurant,200 Calhoun St,Woodstock,IL,60098,Bufflehead Brown Ale,,,,2026-11-24,yes,42.3132,-88.4512,Sample row - delete
-SAMPLE Old Account,bar,1 Nowhere Rd,Harvard,IL,60033,Pilsner,,,,2026-06-01,no,42.4250,-88.6140,Inactive rows are skipped
+name,type,address,draft,bottles,phone,website,verified,active,location,notes
+Kishwaukee Brewing Co. Taproom,taproom,"1900 Dillard Ct, Woodstock, IL 60098","India Pale Ale, Bufflehead Brown Ale, Schwarzbier","India Pale Ale, Pilsner, Bufflehead Brown Ale",815-308-5232,https://www.kishwaukeebrewing.com,2026-12-15,yes,"42.300088, -88.416226",Always first in the list
+SAMPLE Square Tap House,bar,"110 Main St, Woodstock, IL 60098","India Pale Ale, Schwarzbier",,,,2026-12-01,yes,"42.3155, -88.4475",Sample row - delete
+SAMPLE Lakeside Bottle Shop,Bottle Shop,"45 Virginia St, Crystal Lake, IL 60014",,"India Pale Ale, Pilsner",,,2026-12-03,yes,"42.2425, -88.3200",Sample row - delete
+SAMPLE Riverbend Tavern,bar,"310 Riverside Dr, McHenry, IL 60050","India Pale Ale, Bufflehead Brown Ale",,,,2026-11-18,yes,"42.3412, -88.2635",Sample row - delete
+SAMPLE Prairie Fork Kitchen,restaurant,"200 Calhoun St, Woodstock, IL 60098",Bufflehead Brown Ale,,,,2026-11-24,yes,"42.3132, -88.4512",Sample row - delete
+SAMPLE Old Account,bar,"1 Nowhere Rd, Harvard, IL 60033",Pilsner,,,,2026-06-01,no,"42.4250, -88.6140",Inactive rows are skipped
