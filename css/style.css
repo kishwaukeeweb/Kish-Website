@@ -49,19 +49,21 @@ p { margin: 0 0 1em; }
 
 /* Header */
 .site-header { position: fixed; inset: 0 0 auto; height: var(--header-h); z-index: 50; display: flex; align-items: center; gap: 16px; padding: 0 clamp(16px, 3vw, 32px); transition: background .3s, border-color .3s; border-bottom: 1px solid transparent; }
-.site-header.scrolled, .menu-open .site-header, body:not(.home) .site-header { background: rgba(14, 18, 23, .82); backdrop-filter: saturate(1.4) blur(14px); -webkit-backdrop-filter: saturate(1.4) blur(14px); border-color: var(--line); }
+/* White title bar with the brewery's original (dark) logo */
+.site-header { background: #fff; border-bottom-color: rgba(0, 0, 0, .08); color: #231f20; }
+.site-header.scrolled, .menu-open .site-header { box-shadow: 0 6px 24px rgba(0, 0, 0, .25); }
 .brand img { width: clamp(140px, 18vw, 180px); height: auto; }
-.status-pill { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; font-size: .85rem; padding: 8px 14px; border-radius: 999px; background: rgba(244, 239, 230, .07); border: 1px solid var(--line); text-decoration: none; white-space: nowrap; }
-.status-pill span:not(.dot) { color: var(--mute); }
+.status-pill { margin-left: auto; display: inline-flex; align-items: center; gap: 9px; font-size: 1rem; font-weight: 600; padding: 9px 16px; border-radius: 999px; background: var(--bg); color: var(--text); border: 1px solid var(--bg); text-decoration: none; white-space: nowrap; }
+.status-pill span:not(.dot) { color: #c9d0d7; font-weight: 400; }
 .dot { width: 8px; height: 8px; border-radius: 50%; background: #e0655a; flex: none; box-shadow: 0 0 0 0 rgba(224, 101, 90, .5); }
 .is-open .dot { background: #4cd486; animation: pulse 2.4s infinite; }
 @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(76, 212, 134, .55); } 70% { box-shadow: 0 0 0 9px rgba(76, 212, 134, 0); } 100% { box-shadow: 0 0 0 0 rgba(76, 212, 134, 0); } }
 @media (max-width: 640px) { .status-pill span:not(.dot) { display: none; } }
 
-.menu-btn { width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--line); background: rgba(244, 239, 230, .07); display: grid; place-content: center; gap: 5px; cursor: pointer; padding: 0; flex: none; }
+.menu-btn { width: 48px; height: 48px; border-radius: 50%; border: 1px solid rgba(0, 0, 0, .14); background: #fff; display: grid; place-content: center; gap: 5px; cursor: pointer; padding: 0; flex: none; }
 .status-pill + .menu-btn { margin-left: 0; }
 .menu-btn { order: -1; } /* menu button sits at the top left, before the logo */
-.menu-btn span { display: block; width: 20px; height: 2px; background: var(--text); border-radius: 2px; transition: transform .3s, opacity .2s; }
+.menu-btn span { display: block; width: 20px; height: 2px; background: #231f20; border-radius: 2px; transition: transform .3s, opacity .2s; }
 .menu-open .menu-btn span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
 .menu-open .menu-btn span:nth-child(2) { opacity: 0; }
 .menu-open .menu-btn span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
