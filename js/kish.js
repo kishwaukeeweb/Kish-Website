@@ -273,31 +273,68 @@
       el.innerHTML = html;
     });
   }
-  // Places tab: several rows for the same place (same name + street address) become one place.
-  // Their draft and bottles lists are combined. A "beer" column with one beer per row also works,
-  // with an optional "package" column (keg/draft goes to draft, bottle/case/pack goes to bottles).
-  // Other columns: the first filled-in value wins; "verified" keeps the newest date; active = no on any row hides the place.
-  function mergePlaces(rows) {
-    var out = [], byKey = {};
-    var norm = function (v) { return String(v || "").toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]/g, ""); };
+  // ----- Places tab: the distributor's report -----
+  // Turns a distributor line like "KISHWAUKEE IPA 4/6PK BTL" into a beer name ("India Pale Ale", matched
+  // against the Beers tab when it can be) and says whether it's draft (BBL / keg) or bottles (PK / BTL / case).
+  var GENERIC = { ale: 1, lager: 1, beer: 1, the: 1, kishwaukee: 1, brewing: 1, co: 1 };
+  function plain(v) { return String(v || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); }
+  function tokens(v) { return plain(v).replace(/\([^)]*\)/g, " ").split(/[^a-z0-9]+/).filter(Boolean); }
+  function near(a, b) { // same word, allowing a small typo (Lora/Loro, Dopplebock/Doppelbock)
+    if (a === b) return true;
+    if (a.length < 4 || b.length < 4 || Math.abs(a.length - b.length) > 1) return false;
+    var la = a.length, lb = b.length, d = [];
+    for (var i = 0; i <= la; i++) { d[i] = [i]; for (var j = 1; j <= lb; j++) d[i][j] = i ? 0 : j; }
+    for (i = 1; i <= la; i++) for (j = 1; j <= lb; j++) {
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+    }
+    return d[la][lb] <= (a.length >= 8 ? 2 : 1);
+  }
+  function beerItem(raw, names) {
+    var t = String(raw || "").trim(), up = t.toUpperCase(), kind = "";
+    if (/\bBBL\b|\bKEGS?\b|DRAFT|DRAUGHT|\b1\/[26]\b/.test(up)) kind = "draft";
+    else if (/\d+\s*\/\s*\d+\s*PK|\bPK\b|\bBTLS?\b|BOTTLE|\bCASE\b|\bCANS?\b|\d+\s*OZ/.test(up)) kind = "bottles";
+    var name = t.replace(/^\s*kishwaukee\s+(brewing\s+(co\.?|company)\s+)?/i, "")
+      .replace(/\s+(\d+\s*\/\s*\d+\s*(pk|bbl)?|\d+\s*pk|pk|btls?|bbl|kegs?|case|cans?|\d+\s*oz|bottles?|\s)+$/i, "").trim();
+    if (!name) name = t;
+    var want = tokens(name), best = null, bestExtra = 99;
+    (names || []).forEach(function (n) {
+      var nt = tokens(n), acro = nt.map(function (w) { return w[0]; }).join("");
+      if (plain(n).replace(/[^a-z0-9]/g, "") === want.join("") || (want.length === 1 && nt.length > 2 && acro === want[0])) { best = n; bestExtra = -1; return; }
+      if (bestExtra < 0) return;
+      var need = want.filter(function (w) { return !GENERIC[w]; });
+      if (!need.length || !need.every(function (w) { return nt.some(function (x) { return near(w, x); }); })) return;
+      var extra = nt.filter(function (x) { return !GENERIC[x] && !want.some(function (w) { return near(w, x); }); }).length;
+      if (extra < bestExtra) { best = n; bestExtra = extra; }
+    });
+    if (!best) best = name === name.toUpperCase() ? name.toLowerCase().replace(/\b[a-z]+/g, function (w) { return w.length <= 2 ? w.toUpperCase() : w[0].toUpperCase() + w.slice(1); }) : name;
+    return { name: best, kind: kind };
+  }
+
+  // Several rows for the same place (same name, and same street address when both rows have one) become one
+  // place, with all their beers combined. Distributor lines are cleaned up with beerItem() above.
+  // Other columns: the first filled-in value wins; "verified" keeps the newest date; active = no on any row hides it.
+  function mergePlaces(rows, beerNames) {
+    var out = [], byName = {};
+    var norm = function (v) { return plain(v).replace(/&/g, "and").replace(/[^a-z0-9]/g, ""); };
     var street = function (a) { return norm(String(a || "").split(",")[0]); };
     var add = function (arr, v) { if (v && !arr.some(function (x) { return x.toLowerCase() === v.toLowerCase(); })) arr.push(v); };
     rows.forEach(function (r) {
       if (!r.name) return;
-      var key = norm(r.name) + "|" + street(r.address), p = byKey[key] || (!street(r.address) && byKey[Object.keys(byKey).filter(function (k) { return k.indexOf(norm(r.name) + "|") === 0; })[0]]);
-      if (!p) { p = byKey[key] = { _draft: [], _bottles: [] }; out.push(p); }
+      var n = norm(r.name), st = street(r.address), list0 = byName[n] || (byName[n] = []);
+      var p = list0.filter(function (q) { return !st || !q._st || q._st === st; })[0];
+      if (!p) { p = { _draft: [], _bottles: [], _st: st }; list0.push(p); out.push(p); }
+      if (!p._st && st) p._st = st;
       Object.keys(r).forEach(function (k) {
         if (k === "verified") { var d = parseDate(r[k]); if (d && (!p._ver || d > p._ver)) { p._ver = d; p.verified = r[k]; } }
         else if (k === "active") { if (no(r[k])) p.active = "no"; else if (!p.active) p.active = r[k]; }
         else if (!p[k] && r[k]) p[k] = r[k];
       });
-      list(r.draft).forEach(function (b) { add(p._draft, b); });
-      list(r.bottles).forEach(function (b) { add(p._bottles, b); });
-      var beer = String(r.beer || r.product || r.item || r.brand || "").trim();
-      if (beer) {
-        var pk = String(r.package || r.format || r.container || r.size || r.unit || "").toLowerCase();
-        add(/bottle|btl|case|pack|pk|can|oz/.test(pk) && !/keg|draft|draught|bbl/.test(pk) ? p._bottles : p._draft, beer);
-      }
+      var put = function (v, col) { var b = beerItem(v, beerNames); add(b.kind === "bottles" ? p._bottles : b.kind === "draft" ? p._draft : col, b.name); };
+      list(r.draft).forEach(function (v) { put(v, p._draft); });
+      list(r.bottles).forEach(function (v) { put(v, p._bottles); });
+      var beer = String(r.beer || r.product || r.item || "").trim();
+      if (beer) put(beer + " " + String(r.package || r.format || r.container || r.size || ""), p._draft);
     });
     return out.map(function (p) { p.draft = p._draft.join(", "); p.bottles = p._bottles.join(", "); return p; });
   }

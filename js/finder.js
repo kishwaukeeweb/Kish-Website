@@ -35,8 +35,8 @@
     return 2 * R * Math.asin(Math.sqrt(h));
   }
 
-  function build(rows) {
-    return K.mergePlaces(rows).filter(function (r) { return r.name && !K.no(r.active); }).map(function (r, i) {
+  function build(rows, beerNames) {
+    return K.mergePlaces(rows, beerNames).filter(function (r) { return r.name && !K.no(r.active); }).map(function (r, i) {
       var lat = parseFloat(r.lat), lon = parseFloat(r.lon);
       // One "location" column holding "42.300088, -88.416226" (what Google Maps copies) also works.
       var both = r.location || r.coordinates || r.latlon || r.lat_lon || r["lat,_lon"] || r["lat/lon"] || r["lat,lon"] || r.map_pin || r.pin || r.gps || "";
@@ -209,8 +209,9 @@
     history.replaceState(null, "", u);
   }
 
-  K.load("places").then(function (rows) {
-    places = build(rows);
+  Promise.all([K.load("places"), K.load("beers").catch(function () { return []; })]).then(function (res) {
+    var rows = res[0];
+    places = build(rows, res[1].map(function (b) { return b.name; }).filter(Boolean));
     var beers = {};
     places.forEach(function (p) { p.draft.concat(p.bottles).forEach(function (n) { beers[n.toLowerCase()] = beers[n.toLowerCase()] || n; }); });
     var names = Object.keys(beers).map(function (k) { return beers[k]; }).sort(function (a, b) { return a.localeCompare(b); });
