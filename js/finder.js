@@ -80,7 +80,7 @@
       (p.draft.length ? '<div class="beer-row"><span class="fmt">On draft</span>' + beerChips(p.draft) + "</div>" : "") +
       (p.bottles.length ? '<div class="beer-row"><span class="fmt">Bottles</span>' + beerChips(p.bottles) + "</div>" : "") +
       '<div class="place-foot"><a href="' + esc(dir) + '" target="_blank" rel="noopener">Directions</a>' +
-      (phoneHref ? '<a href="' + esc(phoneHref) + '">' + esc(p.phone) + "</a>" : "") +
+      (phoneHref ? '<a href="' + esc(phoneHref) + '">' + esc(K.phone(p.phone)) + "</a>" : "") +
       (p.website ? '<a href="' + esc(p.website) + '" target="_blank" rel="noopener">Website</a>' : "") +
       (p.lat == null ? '<span class="verified">No map pin yet</span>' : (p.verified ? '<span class="verified">' + esc(daysAgo(p.verified)) + "</span>" : "")) +
       "</div></li>";

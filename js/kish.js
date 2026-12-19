@@ -273,11 +273,16 @@
       el.innerHTML = html;
     });
   }
+  // Phone numbers: 18151234567, 815.123.4567 etc. show as (815) 123-4567. Anything else stays as typed.
+  function phone(v) {
+    var raw = String(v || "").trim(), d = raw.replace(/\D/g, "").replace(/^1(?=\d{10}$)/, "");
+    return d.length === 10 ? "(" + d.slice(0, 3) + ") " + d.slice(3, 6) + "-" + d.slice(6) : raw;
+  }
   function paintInfo() {
     var info = INFO, l = links(info);
     document.querySelectorAll("[data-info]").forEach(function (el) {
       var v = info[el.dataset.info];
-      if (v) el.textContent = v;
+      if (v) el.textContent = el.dataset.info === "phone" ? phone(v) : v;
     });
     document.querySelectorAll("[data-link]").forEach(function (a) {
       var v = l[a.dataset.link];
@@ -325,7 +330,7 @@
   function list(v) { return String(v || "").split(/[,;\n]/).map(function (s) { return s.trim(); }).filter(Boolean); }
 
   window.Kish = {
-    esc: esc, yes: yes, no: no, img: img, safeUrl: safeUrl, parseCsv: parseCsv, load: load, list: list,
+    esc: esc, phone: phone, yes: yes, no: no, img: img, safeUrl: safeUrl, parseCsv: parseCsv, load: load, list: list,
     parseTime: parseTime, parseDate: parseDate, fmt: fmt, fmtShort: fmtShort, timeSpan: timeSpan, now: now, addDays: addDays,
     dateParts: dateParts, relDay: relDay, status: status, links: links, reveal: reveal,
     info: function () { return INFO; }, sources: function () { return SOURCES; },
