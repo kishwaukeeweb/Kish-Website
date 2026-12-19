@@ -112,7 +112,7 @@
         serve: serveKinds(b.type || b.serve || b.served), qty: String(b.quantity || b.qty || b.size || "").trim(),
         maker: String(b.manufacturer || b.maker || b.made_by || b.brand || "").trim() };
     });
-    var places = r[1].filter(function (p) { return p.name && !K.no(p.active); });
+    var places = K.mergePlaces(r[1]).filter(function (p) { return p.name && !K.no(p.active); });
     var elsewhere = {};
     places.forEach(function (p) {
       if (String(p.type).toLowerCase() === "taproom") return;

@@ -36,7 +36,7 @@
   }
 
   function build(rows) {
-    return rows.filter(function (r) { return r.name && !K.no(r.active); }).map(function (r, i) {
+    return K.mergePlaces(rows).filter(function (r) { return r.name && !K.no(r.active); }).map(function (r, i) {
       var lat = parseFloat(r.lat), lon = parseFloat(r.lon);
       // One "location" column holding "42.300088, -88.416226" (what Google Maps copies) also works.
       var both = r.location || r.coordinates || r.latlon || r.lat_lon || r["lat,_lon"] || r["lat/lon"] || r["lat,lon"] || r.map_pin || r.pin || r.gps || "";

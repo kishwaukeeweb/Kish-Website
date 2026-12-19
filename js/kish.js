@@ -273,6 +273,35 @@
       el.innerHTML = html;
     });
   }
+  // Places tab: several rows for the same place (same name + street address) become one place.
+  // Their draft and bottles lists are combined. A "beer" column with one beer per row also works,
+  // with an optional "package" column (keg/draft goes to draft, bottle/case/pack goes to bottles).
+  // Other columns: the first filled-in value wins; "verified" keeps the newest date; active = no on any row hides the place.
+  function mergePlaces(rows) {
+    var out = [], byKey = {};
+    var norm = function (v) { return String(v || "").toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]/g, ""); };
+    var street = function (a) { return norm(String(a || "").split(",")[0]); };
+    var add = function (arr, v) { if (v && !arr.some(function (x) { return x.toLowerCase() === v.toLowerCase(); })) arr.push(v); };
+    rows.forEach(function (r) {
+      if (!r.name) return;
+      var key = norm(r.name) + "|" + street(r.address), p = byKey[key] || (!street(r.address) && byKey[Object.keys(byKey).filter(function (k) { return k.indexOf(norm(r.name) + "|") === 0; })[0]]);
+      if (!p) { p = byKey[key] = { _draft: [], _bottles: [] }; out.push(p); }
+      Object.keys(r).forEach(function (k) {
+        if (k === "verified") { var d = parseDate(r[k]); if (d && (!p._ver || d > p._ver)) { p._ver = d; p.verified = r[k]; } }
+        else if (k === "active") { if (no(r[k])) p.active = "no"; else if (!p.active) p.active = r[k]; }
+        else if (!p[k] && r[k]) p[k] = r[k];
+      });
+      list(r.draft).forEach(function (b) { add(p._draft, b); });
+      list(r.bottles).forEach(function (b) { add(p._bottles, b); });
+      var beer = String(r.beer || r.product || r.item || r.brand || "").trim();
+      if (beer) {
+        var pk = String(r.package || r.format || r.container || r.size || r.unit || "").toLowerCase();
+        add(/bottle|btl|case|pack|pk|can|oz/.test(pk) && !/keg|draft|draught|bbl/.test(pk) ? p._bottles : p._draft, beer);
+      }
+    });
+    return out.map(function (p) { p.draft = p._draft.join(", "); p.bottles = p._bottles.join(", "); return p; });
+  }
+
   // Phone numbers: 18151234567, 815.123.4567 etc. show as (815) 123-4567. Anything else stays as typed.
   function phone(v) {
     var raw = String(v || "").trim(), d = raw.replace(/\D/g, "").replace(/^1(?=\d{10}$)/, "");
@@ -330,7 +359,7 @@
   function list(v) { return String(v || "").split(/[,;\n]/).map(function (s) { return s.trim(); }).filter(Boolean); }
 
   window.Kish = {
-    esc: esc, phone: phone, yes: yes, no: no, img: img, safeUrl: safeUrl, parseCsv: parseCsv, load: load, list: list,
+    esc: esc, phone: phone, mergePlaces: mergePlaces, yes: yes, no: no, img: img, safeUrl: safeUrl, parseCsv: parseCsv, load: load, list: list,
     parseTime: parseTime, parseDate: parseDate, fmt: fmt, fmtShort: fmtShort, timeSpan: timeSpan, now: now, addDays: addDays,
     dateParts: dateParts, relDay: relDay, status: status, links: links, reveal: reveal,
     info: function () { return INFO; }, sources: function () { return SOURCES; },
