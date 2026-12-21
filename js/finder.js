@@ -40,7 +40,11 @@
       var lat = parseFloat(r.lat), lon = parseFloat(r.lon);
       // One "location" column holding "42.300088, -88.416226" (what Google Maps copies) also works.
       var both = r.location || r.coordinates || r.latlon || r.lat_lon || r["lat,_lon"] || r["lat/lon"] || r["lat,lon"] || r.map_pin || r.pin || r.gps || "";
-      var m = String(both).match(/(-?\d+(?:\.\d+)?)\s*[,;\s]\s*(-?\d+(?:\.\d+)?)/);
+      // A pasted Google Maps link works too: the place's own pin (!3d…!4d…) is used first, then the map centre (@lat,lng).
+      var str = String(both), m = str.match(/!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/) ||
+        str.match(/@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/) ||
+        str.match(/[?&](?:q|ll|query|destination)=(-?\d+(?:\.\d+)?)(?:,|%2C)\s*(-?\d+(?:\.\d+)?)/i) ||
+        (/^\s*https?:/i.test(str) ? null : str.match(/(-?\d+(?:\.\d+)?)\s*[,;\s]\s*(-?\d+(?:\.\d+)?)/));
       if (m && !(isFinite(lat) && isFinite(lon))) { lat = parseFloat(m[1]); lon = parseFloat(m[2]); }
       var addr = [r.address, [r.city, [r.state, r.zip].filter(Boolean).join(" ")].filter(Boolean).join(", ")].filter(Boolean).join(", ");
       return {
