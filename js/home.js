@@ -91,18 +91,7 @@
   // The Beers tab's "type" column says how a beer is served: Draft (blank = Draft), Bottle, Can, To Go, Other.
   // Several are allowed, e.g. "Draft, To Go". Draft beers are the tap cards; Bottle/Can/Other go under
   // "Bottle pours & other"; To Go goes under "Bottles to go". on_tap = no puts the beer under "Gone for now".
-  function serveKinds(v) {
-    var out = {};
-    K.list(String(v || "").replace(/\//g, ",")).forEach(function (t) {
-      t = t.toLowerCase().replace(/[^a-z]/g, "");
-      if (!t) return;
-      if (/togo|takeout|takehome|carryout|growler|crowler|package|sixpack|4pack|pack/.test(t)) out.togo = true;
-      else if (/draft|draught|tap|keg/.test(t)) out.draft = true;
-      else out.pour = true; // bottle, bottle pour, can, cask, other…
-    });
-    if (!out.togo && !out.pour) out.draft = true;
-    return out;
-  }
+  var serveKinds = K.serveKinds;
 
   // ----- Beers + Places (tap list links to the beer finder) -----
   Promise.all([K.load("beers"), K.load("places")]).then(function (r) {

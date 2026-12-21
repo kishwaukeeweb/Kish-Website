@@ -213,8 +213,13 @@
     history.replaceState(null, "", u);
   }
 
-  K.load("places").then(function (rows) {
-    places = build(rows);
+  Promise.all([K.load("places"), K.load("beers").catch(function () { return []; })]).then(function (res) {
+    places = build(res[0]);
+    // The taproom's beer list comes from the Beers tab, not from its Places rows.
+    var tb = K.taproomBeers(res[1]);
+    if (tb.draft.length || tb.bottles.length) places.forEach(function (p) {
+      if (p.type === "taproom") { p.draft = tb.draft.slice(); p.bottles = tb.bottles.slice(); }
+    });
     var beers = {};
     places.forEach(function (p) { p.draft.concat(p.bottles).forEach(function (n) { beers[n.toLowerCase()] = beers[n.toLowerCase()] || n; }); });
     var names = Object.keys(beers).map(function (k) { return beers[k]; }).sort(function (a, b) { return a.localeCompare(b); });

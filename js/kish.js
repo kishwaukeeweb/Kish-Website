@@ -273,6 +273,32 @@
       el.innerHTML = html;
     });
   }
+  // Beers tab "type" column: Draft (blank = Draft), Bottle, Can, To Go, Other; several allowed ("Draft, To Go").
+  function serveKinds(v) {
+    var out = {};
+    list(String(v || "").replace(/\//g, ",")).forEach(function (t) {
+      t = t.toLowerCase().replace(/[^a-z]/g, "");
+      if (!t) return;
+      if (/togo|takeout|takehome|carryout|growler|crowler|package|sixpack|4pack|pack/.test(t)) out.togo = true;
+      else if (/draft|draught|tap|keg/.test(t)) out.draft = true;
+      else out.pour = true; // bottle, bottle pour, can, cask, other…
+    });
+    if (!out.togo && !out.pour) out.draft = true;
+    return out;
+  }
+  // The taproom's beers come straight from the Beers tab: available draft beers are "On draft",
+  // available To Go beers are "Bottles" (show = no or on_tap = no leaves a beer out).
+  function taproomBeers(beerRows) {
+    var draft = [], bottles = [];
+    (beerRows || []).forEach(function (b) {
+      if (!b.name || no(b.show) || !yes(b.on_tap)) return;
+      var k = serveKinds(b.type || b.serve || b.served);
+      if (k.draft) draft.push(b.name);
+      if (k.togo) bottles.push(b.name);
+    });
+    return { draft: draft, bottles: bottles };
+  }
+
   // ----- Places tab: the distributor's report -----
   // Turns a distributor line like "KISHWAUKEE IPA 4/6PK BTL" into "IPA" and says whether it's draft
   // (BBL / keg) or bottles (PK / BTL / case). The beer name is kept as the Places tab has it (only the
@@ -373,7 +399,7 @@
   function list(v) { return String(v || "").split(/[,;\n]/).map(function (s) { return s.trim(); }).filter(Boolean); }
 
   window.Kish = {
-    esc: esc, phone: phone, mergePlaces: mergePlaces, yes: yes, no: no, img: img, safeUrl: safeUrl, parseCsv: parseCsv, load: load, list: list,
+    esc: esc, phone: phone, mergePlaces: mergePlaces, serveKinds: serveKinds, taproomBeers: taproomBeers, yes: yes, no: no, img: img, safeUrl: safeUrl, parseCsv: parseCsv, load: load, list: list,
     parseTime: parseTime, parseDate: parseDate, fmt: fmt, fmtShort: fmtShort, timeSpan: timeSpan, now: now, addDays: addDays,
     dateParts: dateParts, relDay: relDay, status: status, links: links, reveal: reveal,
     info: function () { return INFO; },
