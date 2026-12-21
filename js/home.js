@@ -235,25 +235,52 @@
   });
 
   // ----- Events: one card per row; repeating events show "Every Wednesday" and the next date -----
-  K.load("events").then(function (rows) {
-    var el = $("[data-events]"), items = [];
+  // Special dates on the Hours tab win over an event's own times: if the taproom is closed that day, or the
+  // event falls outside that day's hours, the event is off that day; if it only partly fits, its times are trimmed.
+  function fitHours(r, iso) {
+    var sp = K.special(iso);
+    if (!sp) return null;
+    var why = sp.note || "special hours";
+    if (!sp.hours) return { off: true, why: why };
+    var st = K.parseTime(r.start), en = K.parseTime(r.end);
+    if (st == null || isNaN(st)) return null;
+    if (en == null || isNaN(en)) en = st;
+    else if (en <= st) en += 24;
+    var o = sp.hours[0], c = sp.hours[1];
+    if (st >= c || (en > st && en <= o) || (en === st && st < o)) return { off: true, why: why };
+    var ns = Math.max(st, o), ne = en > st ? Math.min(en, c) : en;
+    if (ns === st && ne === en) return null;
+    return { start: K.fmt(ns), end: en > st ? K.fmt(ne) : "", why: why };
+  }
+
+  Promise.all([K.load("events"), K.ready.catch(function () {})]).then(function (res) {
+    var rows = res[0], el = $("[data-events]"), items = [], soon = K.addDays(K.now().iso, 30);
     rows.filter(function (r) { return r.title && visible(r); }).forEach(function (r) {
       var dates = occurrences(r, 400);
       if (!dates.length) return;
-      var live = dates.filter(function (x) { return !canceledOn(r, x); });
-      if (!live.length) { items.push({ r: r, iso: dates[0], off: true, skipped: [] }); return; }
-      items.push({ r: r, iso: live[0], off: false, skipped: dates.filter(function (x) { return canceledOn(r, x) && x <= K.addDays(K.now().iso, 30); }), more: r.repeat ? [] : live.slice(1, 4) });
+      var offOn = function (x) { return canceledOn(r, x) || !!(fitHours(r, x) || {}).off; };
+      var live = dates.filter(function (x) { return !offOn(x); });
+      if (!live.length) { items.push({ r: r, iso: dates[0], off: true, skipped: [], why: (fitHours(r, dates[0]) || {}).why }); return; }
+      var fit = fitHours(r, live[0]);
+      items.push({
+        r: r, iso: live[0], off: false, fit: fit,
+        skipped: dates.filter(function (x) { return offOn(x) && x <= soon; }).map(function (x) { var f = fitHours(r, x); return { iso: x, why: f && f.off && !canceledOn(r, x) ? f.why : "" }; }),
+        changed: r.repeat ? live.slice(1).filter(function (x) { return x <= soon && fitHours(r, x); }).map(function (x) { return { iso: x, f: fitHours(r, x) }; }) : [],
+        more: r.repeat ? [] : live.slice(1, 4)
+      });
     });
     items.sort(function (a, b) { return a.iso < b.iso ? -1 : a.iso > b.iso ? 1 : 0; });
     items = items.slice(0, 6);
     if (!items.length) { sectionEmpty(el, "Nothing on the calendar right now. Follow us on Instagram or Facebook for what's next."); return; }
     el.innerHTML = items.map(function (ev, i) {
       var r = ev.r, d = K.dateParts(ev.iso), pic = K.img(r.image), link = K.safeUrl(r.link), time = K.timeSpan(r.start, r.end), rep = repeatLabel(r, ev.iso);
-      var when = rep ? "<b>" + esc(rep) + "</b>" + (time ? " · " + esc(time) : "") + '<br><span class="next">Next: ' + esc(K.relDay(ev.iso)) + "</span>"
-        : "<b>" + esc(K.relDay(ev.iso)) + "</b>" + (time ? " · " + esc(time) : "");
+      var nextTime = ev.fit ? K.timeSpan(ev.fit.start, ev.fit.end) : time;
+      var when = rep ? "<b>" + esc(rep) + "</b>" + (time ? " · " + esc(time) : "") + '<br><span class="next">Next: ' + esc(K.relDay(ev.iso)) + (ev.fit ? " · " + esc(nextTime) + " (" + esc(ev.fit.why) + ")" : "") + "</span>"
+        : "<b>" + esc(K.relDay(ev.iso)) + "</b>" + (nextTime ? " · " + esc(nextTime) : "") + (ev.fit ? " (" + esc(ev.fit.why) + ")" : "");
       var notes = "";
-      if (ev.off) notes = '<p><span class="canceled-tag">Canceled</span></p>';
-      else if (ev.skipped.length) notes = '<p class="event-note">No ' + esc(r.title) + " on " + ev.skipped.map(function (x) { return esc(K.dateParts(x).medium); }).join(", ") + "</p>";
+      if (ev.off) notes = '<p><span class="canceled-tag">Canceled</span>' + (ev.why ? " " + esc(ev.why) : "") + "</p>";
+      else if (ev.skipped.length) notes = '<p class="event-note">No ' + esc(r.title) + " on " + ev.skipped.map(function (x) { return esc(K.dateParts(x.iso).medium) + (x.why ? " (" + esc(x.why) + ")" : ""); }).join(", ") + "</p>";
+      if (ev.changed && ev.changed.length) notes += '<p class="event-note">' + ev.changed.map(function (x) { return esc(K.dateParts(x.iso).medium) + ": " + esc(K.timeSpan(x.f.start, x.f.end)) + " (" + esc(x.f.why) + ")"; }).join("; ") + "</p>";
       if (ev.more && ev.more.length) notes += '<p class="event-note">Also ' + ev.more.map(function (x) { return esc(K.dateParts(x).medium.replace(/^\w+, /, "")); }).join(", ") + "</p>";
       return '<li class="event reveal' + (pic ? " has-pic" : "") + (ev.off ? " is-canceled" : "") + '" style="--i:' + (i % 6) + '">' +
         (pic ? '<img src="' + esc(pic) + '" alt="" loading="lazy">' : "") +

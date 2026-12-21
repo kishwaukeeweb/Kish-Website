@@ -50,7 +50,7 @@ The current photos and logo came from kishwaukeebrewing.com.
 
 ### New tabs
 - **About** (`about.csv`): heading, text, image. Each row is one block of the "Our story" section, alternating sides.
-- **Events** (`events.csv`): date, start, end, title, description, link, image, repeat, until, show, show_from, canceled. The next 6 show; past ones hide by themselves.
+- **Events** (`events.csv`): date, start, end, title, description, link, image, repeat, until, show, show_from, canceled. The next 6 show; past ones hide by themselves. Special dates on the Hours tab win over an event's times: if the taproom is closed that day or the event is entirely outside that day's hours, the event is skipped that day ("No Trivia on Thu, Dec 24 (Christmas Eve)"); if it only partly fits, its times are trimmed to the taproom hours.
 - **Food Trucks** (`food-trucks.csv`): date, start, end, truck, food, link, repeat, until, show, show_from, canceled. Today's truck shows at the top of the page.
 
 **Repeating, hidden and canceled (Events and Food Trucks)**

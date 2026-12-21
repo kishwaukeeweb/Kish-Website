@@ -399,7 +399,9 @@
     esc: esc, phone: phone, mergePlaces: mergePlaces, yes: yes, no: no, img: img, safeUrl: safeUrl, parseCsv: parseCsv, load: load, list: list,
     parseTime: parseTime, parseDate: parseDate, fmt: fmt, fmtShort: fmtShort, timeSpan: timeSpan, now: now, addDays: addDays,
     dateParts: dateParts, relDay: relDay, status: status, links: links, reveal: reveal,
-    info: function () { return INFO; }, sources: function () { return SOURCES; },
+    info: function () { return INFO; },
+    special: function (iso) { for (var i = 0; i < HOURS.special.length; i++) if (HOURS.special[i].date === iso) return HOURS.special[i]; return null; },
+    sources: function () { return SOURCES; },
     ready: null
   };
 
