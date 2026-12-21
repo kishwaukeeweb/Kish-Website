@@ -116,6 +116,8 @@
     var togoN = avail.filter(function (b) { return b.serve.togo; }).length;
     document.querySelectorAll("[data-togocount]").forEach(function (el) { el.textContent = togoN; });
     document.querySelectorAll("[data-togoword]").forEach(function (el) { el.textContent = togoN === 1 ? "bottle" : "bottles"; });
+    document.querySelectorAll("[data-today-togo]").forEach(function (el) { el.hidden = !togoN; });
+    K.fitToday();
     document.querySelectorAll("[data-open-togo]").forEach(function (a) {
       a.addEventListener("click", function () { var d = document.getElementById("bottles-to-go"); if (d) d.open = true; });
     });

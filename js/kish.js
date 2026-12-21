@@ -399,7 +399,7 @@
   function list(v) { return String(v || "").split(/[,;\n]/).map(function (s) { return s.trim(); }).filter(Boolean); }
 
   window.Kish = {
-    esc: esc, phone: phone, mergePlaces: mergePlaces, serveKinds: serveKinds, taproomBeers: taproomBeers, yes: yes, no: no, img: img, safeUrl: safeUrl, parseCsv: parseCsv, load: load, list: list,
+    esc: esc, phone: phone, mergePlaces: mergePlaces, serveKinds: serveKinds, taproomBeers: taproomBeers, fitToday: fitToday, yes: yes, no: no, img: img, safeUrl: safeUrl, parseCsv: parseCsv, load: load, list: list,
     parseTime: parseTime, parseDate: parseDate, fmt: fmt, fmtShort: fmtShort, timeSpan: timeSpan, now: now, addDays: addDays,
     dateParts: dateParts, relDay: relDay, status: status, links: links, reveal: reveal,
     info: function () { return INFO; },
@@ -416,6 +416,13 @@
 
   // Sections tab: turn parts of the home page on and off, and rename their headings.
   // section | show (yes/no) | heading (optional new title)
+  // The bar under the big photo has as many columns as it has boxes showing.
+  function fitToday() {
+    document.querySelectorAll(".today-card").forEach(function (c) {
+      var n = Array.prototype.filter.call(c.children, function (x) { return !x.hidden; }).length;
+      c.style.setProperty("--cols", Math.max(n, 1));
+    });
+  }
   function applySections(rows) {
     var order = {};
     rows.forEach(function (r) {
@@ -457,6 +464,12 @@
       if (ul) sortIn(ul, Array.prototype.slice.call(ul.querySelectorAll(":scope > li[data-menu]")),
         function (li) { return li.dataset.menu; });
     }
+    // Boxes in the bar under the big photo that belong to a hidden section go too (e.g. Food truck).
+    document.querySelectorAll("[data-needs]").forEach(function (el) {
+      var sec = document.querySelector('[data-section="' + el.dataset.needs + '"]');
+      if (sec && sec.dataset.off != null) el.hidden = true;
+    });
+    fitToday();
     var n = 0; // renumber the menu so hidden sections leave no gaps
     document.querySelectorAll(".menu-links li[data-menu]").forEach(function (li) {
       if (!li.hidden) { var sm = li.querySelector("small"); if (sm) sm.textContent = String(++n).padStart(2, "0"); }
