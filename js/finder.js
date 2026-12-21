@@ -213,8 +213,19 @@
     history.replaceState(null, "", u);
   }
 
-  Promise.all([K.load("places"), K.load("beers").catch(function () { return []; })]).then(function (res) {
+  Promise.all([K.load("places"), K.load("beers").catch(function () { return []; }), K.ready.catch(function () { return {}; })]).then(function (res) {
     places = build(res[0]);
+    // The taproom is always listed first, even with no row on the Places tab: its details come from the Info tab.
+    if (!places.some(function (p) { return p.type === "taproom"; })) {
+      var info = res[2] || {}, t = build([{
+        name: "Kishwaukee Brewing Co. Taproom", type: "taproom",
+        address: [info.address || "1900 Dillard Ct", info.city || "Woodstock, IL 60098"].join(", "),
+        phone: info.phone || "", website: info.website || "https://www.kishwaukeebrewing.com",
+        location: info.location || "42.300088, -88.416226"
+      }])[0];
+      t.id = "ptap";
+      places.unshift(t);
+    }
     // The taproom's beer list comes from the Beers tab, not from its Places rows.
     var tb = K.taproomBeers(res[1]);
     if (tb.draft.length || tb.bottles.length) places.forEach(function (p) {
