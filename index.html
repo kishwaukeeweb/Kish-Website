@@ -63,6 +63,7 @@
     <aside class="today-card wrap" aria-label="Today at the taproom" data-section="today">
       <div class="today-item"><span class="label">Taproom</span><p data-status></p></div>
       <div class="today-item"><span class="label">On tap</span><p><b data-tapcount>–</b> beers pouring</p></div>
+      <div class="today-item"><span class="label">Bottles to go</span><p><a href="#bottles-to-go" data-open-togo><b data-togocount>–</b> <span class="plain" data-togoword>bottles</span> to take home</a></p></div>
       <div class="today-item" data-today-truck><span class="label">Food truck</span><p>Check the schedule</p></div>
     </aside>
   </section>
@@ -79,7 +80,7 @@
         <summary>Bottle pours &amp; other <span data-group-count="pour"></span></summary>
         <ul data-group="pour"></ul>
       </details>
-      <details class="gone reveal" data-group-wrap="togo" hidden>
+      <details class="gone reveal" id="bottles-to-go" data-group-wrap="togo" hidden>
         <summary>Bottles to go <span data-group-count="togo"></span></summary>
         <ul data-group="togo"></ul>
       </details>

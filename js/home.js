@@ -124,6 +124,12 @@
     var on = avail.filter(function (b) { return b.serve.draft; });
     var list = $("[data-taplist]"), filter = "all";
     document.querySelectorAll("[data-tapcount]").forEach(function (el) { el.textContent = on.length; });
+    var togoN = avail.filter(function (b) { return b.serve.togo; }).length;
+    document.querySelectorAll("[data-togocount]").forEach(function (el) { el.textContent = togoN; });
+    document.querySelectorAll("[data-togoword]").forEach(function (el) { el.textContent = togoN === 1 ? "bottle" : "bottles"; });
+    document.querySelectorAll("[data-open-togo]").forEach(function (a) {
+      a.addEventListener("click", function () { var d = document.getElementById("bottles-to-go"); if (d) d.open = true; });
+    });
 
     function card(b, i) {
       var find = elsewhere[b.name.toLowerCase()] ? '<a class="tap-find" href="finder.html?beer=' + encodeURIComponent(b.name) + '">Find it near you →</a>' : "";
