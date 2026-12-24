@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kishwaukee Brewing Co.</title>
+<meta name="robots" content="noindex">
+<script>
+  // Old addresses from the previous website go to the matching part of the new one.
+  (function () {
+    var p = location.pathname.toLowerCase().replace(/\/+$/, "");
+    var map = { "/about": "/#story", "/on-tap": "/#on-tap", "/ontap": "/#on-tap", "/gear": "/#gear", "/shop": "/#gear",
+      "/connect": "/#visit", "/contact": "/#visit", "/visit": "/#visit", "/hours": "/#visit", "/newsletter": "/#newsletter",
+      "/events": "/#events", "/food-trucks": "/#food-trucks", "/find": "/finder.html", "/finder": "/finder.html", "/beer-finder": "/finder.html" };
+    var key = Object.keys(map).filter(function (k) { return p === k || p.slice(-k.length) === k; })[0];
+    var base = location.pathname.indexOf("/Kish-Website/") === 0 ? "/Kish-Website" : "";
+    location.replace(base + (key ? map[key] : "/"));
+  })();
+</script>
+</head>
+<body style="font-family:system-ui,sans-serif;background:#0e1217;color:#f4efe6;padding:40px">
+<p>This page has moved. <a href="/" style="color:#f2b13b">Go to the Kishwaukee Brewing Co. home page</a>.</p>
+</body>
+</html>
